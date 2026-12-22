@@ -36,6 +36,7 @@ export default function Home() {
       <Destacado
         beat={beatDestacado}
         sonando={estaSonando(beatDestacado)}
+        sonandoAlgo={reproductor.sonando}
         alReproducir={() => reproductor.alternar(beatDestacado)}
         alVerPrecios={() => setBeatSeleccionado(beatDestacado)}
       />
