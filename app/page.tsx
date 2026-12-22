@@ -5,7 +5,6 @@ import BarraReproduccion from "@/components/BarraReproduccion";
 import Carrito from "@/components/Carrito";
 import Destacado from "@/components/Destacado";
 import FilaBeat from "@/components/FilaBeat";
-import FondoOndas from "@/components/FondoOndas";
 import Menu from "@/components/Menu";
 import ModalLicencias from "@/components/ModalLicencias";
 import PiePagina from "@/components/PiePagina";
@@ -20,6 +19,8 @@ export default function Home() {
   const carrito = useCarrito();
   const { audioRef, eventosAudio, ...reproductor } = useReproductor();
   const { beatActual } = reproductor;
+  // Arriba se muestra el beat que está puesto; si no hay ninguno, el destacado.
+  const beatPortada = beatActual ?? beatDestacado;
 
   function estaSonando(beat: Beat) {
     return reproductor.sonando && beatActual?.nombre === beat.nombre;
@@ -35,17 +36,11 @@ export default function Home() {
       />
 
       <Destacado
-        beat={beatDestacado}
-        sonando={estaSonando(beatDestacado)}
-        fondo={
-          <FondoOndas
-            audioRef={audioRef}
-            url={beatActual?.audio ?? null}
-            sonando={reproductor.sonando}
-          />
-        }
-        alReproducir={() => reproductor.alternar(beatDestacado)}
-        alVerPrecios={() => setBeatSeleccionado(beatDestacado)}
+        beat={beatPortada}
+        sonando={estaSonando(beatPortada)}
+        audioRef={audioRef}
+        alReproducir={() => reproductor.alternar(beatPortada)}
+        alVerPrecios={() => setBeatSeleccionado(beatPortada)}
       />
 
       <section id="catalogo" className="scroll-mt-16 bg-noche-fuerte">

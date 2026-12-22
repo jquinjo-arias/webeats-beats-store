@@ -1,20 +1,20 @@
+import type { RefObject } from "react";
 import { precioDesde, type Beat } from "@/lib/beats";
 import { formatoPrecio, tienda } from "@/lib/tienda";
 import { IconoPausa, IconoPlay } from "./Iconos";
-import Portada from "./Portada";
+import PortadaViva from "./PortadaViva";
 
 type Props = {
   beat: Beat;
   sonando: boolean;
-  fondo: React.ReactNode;
+  audioRef: RefObject<HTMLAudioElement | null>;
   alReproducir: () => void;
   alVerPrecios: () => void;
 };
 
-export default function Destacado({ beat, sonando, fondo, alReproducir, alVerPrecios }: Props) {
+export default function Destacado({ beat, sonando, audioRef, alReproducir, alVerPrecios }: Props) {
   return (
-    <section className="relative isolate">
-      {fondo}
+    <section className="isolate overflow-hidden">
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 sm:px-10 md:grid-cols-[1.3fr_1fr] md:py-16">
         <div>
           <h1 className="font-display text-5xl uppercase leading-none sm:text-6xl lg:text-7xl">
@@ -40,7 +40,7 @@ export default function Destacado({ beat, sonando, fondo, alReproducir, alVerPre
         </div>
 
         <figure className="w-full max-w-sm md:justify-self-end">
-          <Portada tipo={beat.portada} className="w-full rounded-xl" />
+          <PortadaViva beat={beat} audioRef={audioRef} sonando={sonando} />
           <figcaption className="mt-4 flex items-baseline justify-between gap-4">
             <span className="font-display text-2xl uppercase">{beat.nombre}</span>
             <span className="text-sm text-hueso-suave">

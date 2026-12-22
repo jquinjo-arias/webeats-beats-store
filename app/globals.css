@@ -61,9 +61,21 @@ button:not(:disabled) {
   }
 }
 
-/* Ondas del inicio: más tenues detrás del texto para que se lea bien */
-.fondo-ondas {
-  mask-image: linear-gradient(to right, rgb(0 0 0 / 0.3), rgb(0 0 0 / 0.45) 40%, black 62%);
+/* Luz detrás de la portada. --golpe va de 0 a 1 con cada golpe del bajo. */
+.portada-viva {
+  --golpe: 0;
+}
+
+.portada-viva .luz {
+  background:
+    radial-gradient(closest-side at 62% 58%, color-mix(in oklab, var(--luz-2) 34%, transparent), transparent 78%),
+    radial-gradient(closest-side, color-mix(in oklab, var(--luz-1) 50%, transparent), transparent);
+  opacity: calc(0.42 + var(--golpe) * 0.4);
+  transform: scale(calc(0.92 + var(--golpe) * 0.1));
+}
+
+.portada-viva .portada {
+  transform: scale(calc(1 + var(--golpe) * 0.018));
 }
 
 /* Respeta a quien pidió menos movimiento en su sistema */

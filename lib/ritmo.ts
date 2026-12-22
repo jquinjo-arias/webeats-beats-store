@@ -1,9 +1,6 @@
-// Convierte un audio en "cuánta fuerza hay en cada instante". Lo analizamos
+// Convierte un audio en "cuánta fuerza tiene el bajo en cada instante". Lo analizamos
 // aparte, sin tocar el reproductor, así un fallo aquí nunca deja sin sonido.
-export type Ritmo = {
-  graves: Float32Array; // bombo y bajo
-  agudos: Float32Array; // caja y platillos
-};
+export type Ritmo = Float32Array; // fuerza del bombo y el bajo, de 0 a 1
 
 const MUESTRAS = 22050; // muestras de audio por segundo
 const CUADROS = 60; // valores de fuerza por segundo
@@ -13,7 +10,7 @@ export function analizarRitmo(url: string) {
   let resultado = analizados.get(url);
   if (!resultado) {
     resultado = analizar(url).catch(() => {
-      // Sin conexión, o el sitio del audio no permite leerlo: ondas quietas.
+      // Sin conexión, o el sitio del audio no permite leerlo: luz quieta.
       analizados.delete(url);
       return null;
     });
@@ -32,21 +29,15 @@ async function analizar(url: string): Promise<Ritmo> {
   const porCuadro = MUESTRAS / CUADROS;
   const total = Math.ceil(datos.length / porCuadro);
   const graves = new Float32Array(total);
-  const agudos = new Float32Array(total);
 
-  // Dos filtros sencillos: uno deja pasar solo lo grave, el otro solo lo agudo.
+  // Filtro sencillo que deja pasar solo lo grave.
   const pasoGrave = 1 - Math.exp((-2 * Math.PI * 110) / MUESTRAS);
-  const pasoMedio = 1 - Math.exp((-2 * Math.PI * 2500) / MUESTRAS);
   let grave = 0;
-  let medio = 0;
   for (let i = 0; i < datos.length; i++) {
     grave += pasoGrave * (datos[i] - grave);
-    medio += pasoMedio * (datos[i] - medio);
-    const cuadro = Math.floor(i / porCuadro);
-    graves[cuadro] += grave * grave;
-    agudos[cuadro] += (datos[i] - medio) ** 2;
+    graves[Math.floor(i / porCuadro)] += grave * grave;
   }
-  return { graves: suavizar(graves), agudos: suavizar(agudos) };
+  return suavizar(graves);
 }
 
 // Deja los valores entre 0 y 1: suben de golpe y bajan poco a poco.
@@ -66,7 +57,7 @@ function suavizar(energia: Float32Array) {
 }
 
 // Fuerza en un segundo exacto, mezclando los dos cuadros más cercanos.
-export function fuerzaEn(valores: Float32Array, segundo: number) {
+export function fuerzaEn(valores: Ritmo, segundo: number) {
   const posicion = segundo * CUADROS;
   const i = Math.floor(posicion);
   if (i < 0 || i + 1 >= valores.length) return 0;
