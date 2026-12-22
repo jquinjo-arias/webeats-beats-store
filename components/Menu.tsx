@@ -1,4 +1,5 @@
 import { tienda } from "@/lib/tienda";
+import { IconoCarrito } from "./Iconos";
 
 type Props = {
   cantidad: number;
@@ -8,7 +9,8 @@ type Props = {
 
 export default function Menu({ cantidad, carritoAbierto, alTocarCarrito }: Props) {
   return (
-    <nav className="sticky top-0 z-40 flex flex-wrap items-center justify-between gap-x-6 gap-y-3 bg-noche px-5 py-4 sm:px-10 sm:py-6">
+    <nav className="sticky top-0 z-40 bg-noche">
+      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-10">
       <span className="font-display text-2xl uppercase tracking-wide">
         {tienda.nombre}
         <span className="text-mango">{tienda.apellido}</span>
@@ -24,10 +26,18 @@ export default function Menu({ cantidad, carritoAbierto, alTocarCarrito }: Props
           onClick={alTocarCarrito}
           aria-expanded={carritoAbierto}
           aria-label={`Carrito, ${cantidad} en total`}
-          className="py-1 font-bold text-hueso"
+          className="relative py-1 pr-3 font-bold text-hueso hover:text-mango"
         >
-          🛒 {cantidad}
+          <IconoCarrito className="h-6 w-6" />
+          <span
+            className={`absolute -top-1 right-0 min-w-5 rounded-full px-1 text-center text-xs leading-5 ${
+              cantidad > 0 ? "bg-mango text-noche" : "bg-tarjeta-clara text-hueso"
+            }`}
+          >
+            {cantidad}
+          </span>
         </button>
+      </div>
       </div>
     </nav>
   );

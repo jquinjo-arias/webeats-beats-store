@@ -4,8 +4,11 @@ export type Licencia = {
   precio: number;
 };
 
+export type Portada = "luna" | "tambor" | "bocina";
+
 export type Beat = {
   nombre: string;
+  portada: Portada;
   genero: string;
   bpm: number;
   duracion: string;
@@ -17,6 +20,7 @@ export type Beat = {
 export const beats: Beat[] = [
   {
     nombre: "Perreo Nocturno",
+    portada: "luna",
     genero: "Reggaeton",
     bpm: 96,
     duracion: "01:25",
@@ -29,6 +33,7 @@ export const beats: Beat[] = [
   },
   {
     nombre: "Tambó",
+    portada: "tambor",
     genero: "Afrobeat",
     bpm: 104,
     duracion: "02:08",
@@ -41,6 +46,7 @@ export const beats: Beat[] = [
   },
   {
     nombre: "Dembow Sucio",
+    portada: "bocina",
     genero: "Dembow",
     bpm: 110,
     duracion: "01:48",
@@ -52,3 +58,10 @@ export const beats: Beat[] = [
     ],
   },
 ];
+
+// El beat que sale en grande al inicio de la página.
+export const beatDestacado = beats[0];
+
+export function precioDesde(beat: Beat) {
+  return Math.min(...beat.licencias.map((licencia) => licencia.precio));
+}

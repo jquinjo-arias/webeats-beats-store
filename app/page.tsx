@@ -1,106 +1,109 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useState } from "react";
+import BarraReproduccion from "@/components/BarraReproduccion";
 import Carrito from "@/components/Carrito";
+import Destacado from "@/components/Destacado";
 import FilaBeat from "@/components/FilaBeat";
 import Menu from "@/components/Menu";
 import ModalLicencias from "@/components/ModalLicencias";
 import SeccionLicencias from "@/components/SeccionLicencias";
-import { beats, type Beat } from "@/lib/beats";
+import { beatDestacado, beats, type Beat } from "@/lib/beats";
 import { useCarrito } from "@/lib/useCarrito";
+import { useReproductor } from "@/lib/useReproductor";
 
 export default function Home() {
-  const audioRef = useRef<HTMLAudioElement>(null);
-  const [beatSonando, setBeatSonando] = useState<string | null>(null);
-  const [errorAudio, setErrorAudio] = useState<string | null>(null);
   const [beatSeleccionado, setBeatSeleccionado] = useState<Beat | null>(null);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const carrito = useCarrito();
+  const { audioRef, eventosAudio, ...reproductor } = useReproductor();
+  const { beatActual } = reproductor;
 
-  async function reproducir(beat: Beat) {
-    const audio = audioRef.current;
-    if (!audio) return;
-
-    if (beatSonando === beat.nombre) {
-      audio.pause();
-      setBeatSonando(null);
-      return;
-    }
-
-    setErrorAudio(null);
-    setBeatSonando(beat.nombre);
-    // Solo cargamos el audio si es otro beat; así, al pausar, sigue donde iba.
-    if (audio.src !== beat.audio) audio.src = beat.audio;
-    try {
-      await audio.play();
-    } catch (error) {
-      // AbortError solo significa que se pausó o se cambió de beat antes de cargar.
-      if (error instanceof DOMException && error.name === "AbortError") return;
-      setBeatSonando(null);
-      setErrorAudio(`No se pudo reproducir "${beat.nombre}". Intenta de nuevo.`);
-      audio.removeAttribute("src");
-    }
+  function estaSonando(beat: Beat) {
+    return reproductor.sonando && beatActual?.nombre === beat.nombre;
   }
 
   return (
-    <main>
+    // El espacio de abajo evita que la barra de reproducción tape contenido.
+    <main className={beatActual ? "pb-36 md:pb-28" : ""}>
       <Menu
         cantidad={carrito.items.length}
         carritoAbierto={carritoAbierto}
         alTocarCarrito={() => setCarritoAbierto(!carritoAbierto)}
       />
 
-      <section className="px-5 py-12 sm:px-10 sm:py-16">
-        <h1 className="font-display text-5xl uppercase leading-none sm:text-6xl">
-          El ritmo que <br />
-          <span className="text-hibisco">te mueve</span> primero.
-        </h1>
-      </section>
+      <Destacado
+        beat={beatDestacado}
+        sonando={estaSonando(beatDestacado)}
+        alReproducir={() => reproductor.alternar(beatDestacado)}
+        alVerPrecios={() => setBeatSeleccionado(beatDestacado)}
+      />
 
-      <section id="catalogo" className="scroll-mt-24 bg-noche-fuerte px-5 py-16 sm:px-10">
-        <h2 className="mb-8 font-display text-3xl uppercase">Beats destacados</h2>
+      <section id="catalogo" className="scroll-mt-16 bg-noche-fuerte">
+        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-10">
+          <h2 className="mb-8 font-display text-3xl uppercase">Beats destacados</h2>
 
-        <div className="hidden grid-cols-[2fr_1fr_1fr_1fr_1fr] gap-4 px-4 py-2 text-xs uppercase tracking-wide text-hueso-suave md:grid">
-          <span>Título</span>
-          <span>Duración</span>
-          <span>BPM</span>
-          <span>Género</span>
+          <div className="hidden grid-cols-[2.5fr_1fr_1fr_1fr_1.3fr] gap-4 px-3 pb-2 text-sm text-hueso-suave md:grid">
+            <span>Título</span>
+            <span>Género</span>
+            <span>BPM</span>
+            <span>Duración</span>
+          </div>
+          <ul className="flex flex-col gap-2">
+            {beats.map((beat) => (
+              <FilaBeat
+                key={beat.nombre}
+                beat={beat}
+                sonando={estaSonando(beat)}
+                alReproducir={() => reproductor.alternar(beat)}
+                alVerPrecios={() => setBeatSeleccionado(beat)}
+              />
+            ))}
+          </ul>
         </div>
-        <ul className="flex flex-col gap-2">
-          {beats.map((beat) => (
-            <FilaBeat
-              key={beat.nombre}
-              beat={beat}
-              sonando={beatSonando === beat.nombre}
-              alReproducir={() => reproducir(beat)}
-              alVerPrecios={() => setBeatSeleccionado(beat)}
-            />
-          ))}
-        </ul>
-        <p role="status" className="mt-4 text-sm text-mango">
-          {errorAudio}
-        </p>
       </section>
 
       <SeccionLicencias />
 
       {carritoAbierto && (
-        <Carrito items={carrito.items} total={carrito.total} alQuitar={carrito.quitar} />
+        <Carrito
+          items={carrito.items}
+          total={carrito.total}
+          alQuitar={carrito.quitar}
+          alCerrar={() => setCarritoAbierto(false)}
+        />
       )}
 
       {beatSeleccionado && (
         <ModalLicencias
           beat={beatSeleccionado}
           estaEnCarrito={(tipo) => carrito.contiene(beatSeleccionado.nombre, tipo)}
-          alAgregar={(tipo) => {
-            carrito.agregar(beatSeleccionado.nombre, tipo);
+          alAgregar={(tipo) => carrito.agregar(beatSeleccionado.nombre, tipo)}
+          alVerCarrito={() => {
             setBeatSeleccionado(null);
+            setCarritoAbierto(true);
           }}
           alCerrar={() => setBeatSeleccionado(null)}
         />
       )}
 
-      <audio ref={audioRef} onEnded={() => setBeatSonando(null)} />
+      {beatActual && (
+        <BarraReproduccion
+          beat={beatActual}
+          sonando={reproductor.sonando}
+          tiempo={reproductor.tiempo}
+          duracion={reproductor.duracion}
+          volumen={reproductor.volumen}
+          error={reproductor.error}
+          alAlternar={() => reproductor.alternar(beatActual)}
+          alSaltar={reproductor.saltar}
+          alIrA={reproductor.irA}
+          alCambiarVolumen={reproductor.cambiarVolumen}
+          alVerPrecios={() => setBeatSeleccionado(beatActual)}
+        />
+      )}
+
+      <audio ref={audioRef} {...eventosAudio} />
     </main>
   );
 }

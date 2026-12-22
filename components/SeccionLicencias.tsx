@@ -14,7 +14,7 @@ const resumen = [...new Set(todas.map((l) => l.tipo))].map((tipo) => {
 
 export default function SeccionLicencias() {
   return (
-    <section id="licencias" className="scroll-mt-24 px-5 py-16 sm:px-10">
+    <section id="licencias" className="scroll-mt-24 mx-auto max-w-6xl px-5 py-16 sm:px-10">
       <h2 className="mb-8 font-display text-3xl uppercase">Licencias</h2>
       <div className="grid gap-4 md:grid-cols-3">
         {resumen.map((licencia) => (

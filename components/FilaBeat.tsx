@@ -1,4 +1,7 @@
-import type { Beat } from "@/lib/beats";
+import { precioDesde, type Beat } from "@/lib/beats";
+import { formatoPrecio } from "@/lib/tienda";
+import { IconoPausa, IconoPlay } from "./Iconos";
+import Portada from "./Portada";
 
 type Props = {
   beat: Beat;
@@ -9,34 +12,51 @@ type Props = {
 
 export default function FilaBeat({ beat, sonando, alReproducir, alVerPrecios }: Props) {
   return (
-    <li className="flex items-center gap-4 rounded-xl bg-tarjeta px-4 py-3 md:grid md:grid-cols-[2fr_1fr_1fr_1fr_1fr]">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+    <li
+      className={`flex items-center gap-3 rounded-xl p-3 md:grid md:grid-cols-[2.5fr_1fr_1fr_1fr_1.3fr] md:gap-4 ${
+        sonando ? "bg-tarjeta-clara" : "bg-tarjeta hover:bg-tarjeta-clara"
+      }`}
+    >
+      <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
         <button
           onClick={alReproducir}
           aria-label={`${sonando ? "Pausar" : "Reproducir"} ${beat.nombre}`}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-hibisco/20 text-sm hover:bg-hibisco/40"
+          className="group relative shrink-0 overflow-hidden rounded-lg"
         >
-          {sonando ? "⏸" : "▶"}
+          <Portada tipo={beat.portada} className="w-16" />
+          <span className="absolute inset-0 flex items-center justify-center">
+            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-noche/85 text-hueso group-hover:bg-hibisco group-hover:text-noche">
+              {sonando ? <IconoPausa className="h-4 w-4" /> : <IconoPlay className="h-4 w-4" />}
+            </span>
+          </span>
         </button>
         <div className="min-w-0">
-          <p>{beat.nombre}</p>
+          <p className={`flex items-center gap-2 font-bold ${sonando ? "text-hibisco" : ""}`}>
+            {beat.nombre}
+            {sonando && (
+              <span aria-hidden="true" className="ecualizador flex h-3.5 shrink-0 gap-0.5">
+                <span />
+                <span />
+                <span />
+              </span>
+            )}
+          </p>
           {/* En celular los datos van debajo del nombre */}
           <p className="text-xs text-hueso-suave md:hidden">
-            {beat.genero} · {beat.bpm} BPM · {beat.duracion}
+            {beat.genero}, {beat.bpm} BPM
           </p>
         </div>
       </div>
-      <span className="hidden text-sm text-hueso-suave md:block">{beat.duracion}</span>
+      <span className="hidden text-sm text-hueso-suave md:block">{beat.genero}</span>
       <span className="hidden text-sm text-hueso-suave md:block">{beat.bpm}</span>
-      <span className="hidden text-xs font-bold uppercase text-hibisco md:block">
-        {beat.genero}
-      </span>
+      <span className="hidden text-sm text-hueso-suave md:block">{beat.duracion}</span>
       <button
         onClick={alVerPrecios}
-        aria-label={`Ver precios de ${beat.nombre}`}
-        className="shrink-0 rounded-full border border-hibisco px-4 py-1.5 text-sm font-bold text-hibisco hover:bg-hibisco hover:text-noche md:justify-self-end"
+        aria-label={`Ver precios de ${beat.nombre}, desde ${formatoPrecio(precioDesde(beat))}`}
+        className="shrink-0 rounded-full border border-mango px-3 py-2 text-sm font-bold text-mango hover:bg-mango hover:text-noche sm:px-4 md:justify-self-end"
       >
-        Ver precios
+        <span className="hidden sm:inline">Desde </span>
+        {formatoPrecio(precioDesde(beat))}
       </button>
     </li>
   );

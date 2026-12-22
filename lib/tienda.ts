@@ -10,3 +10,8 @@ export const nombreTienda = `${tienda.nombre} ${tienda.apellido}`;
 export function formatoPrecio(precio: number) {
   return `$${precio.toFixed(2)}`;
 }
+
+export function formatoTiempo(segundos: number) {
+  const total = Number.isFinite(segundos) ? Math.floor(segundos) : 0;
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
