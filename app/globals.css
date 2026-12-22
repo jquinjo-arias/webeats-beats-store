@@ -1,17 +1,21 @@
 @import "tailwindcss";
 
 @theme {
+  /* Color principal: lo que suena y lo más importante de cada pantalla.
+     Cambia este valor para probar otro color en toda la tienda. */
+  --color-acento: #ffb627;
+
   --font-display: var(--font-display);
   --font-body: var(--font-body);
-  --color-noche: #160b10;
-  --color-noche-fuerte: #0f0710;
+  --color-noche: #131214;
+  --color-noche-fuerte: #0c0b0d;
   --color-mango: #ffb627;
   --color-hibisco: #ff3d69;
   --color-selva: #0f6e56;
-  --color-tarjeta: #2b1621;
-  --color-tarjeta-clara: #3a1f2d;
-  --color-hueso: #f5ede4;
-  --color-hueso-suave: #c9bbb0;
+  --color-tarjeta: #1d1b1f;
+  --color-tarjeta-clara: #2a272d;
+  --color-hueso: #f5f2ee;
+  --color-hueso-suave: #aaa5ad;
 }
 
 body {
@@ -27,7 +31,7 @@ button:not(:disabled) {
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-mango);
+  outline: 2px solid var(--color-acento);
   outline-offset: 3px;
 }
 
@@ -35,7 +39,7 @@ button:not(:disabled) {
 .ecualizador span {
   width: 3px;
   height: 100%;
-  background: var(--color-hibisco);
+  background: var(--color-acento);
   transform-origin: bottom;
   animation: ecualizador 0.9s ease-in-out infinite alternate;
 }

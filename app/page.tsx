@@ -7,6 +7,7 @@ import Destacado from "@/components/Destacado";
 import FilaBeat from "@/components/FilaBeat";
 import Menu from "@/components/Menu";
 import ModalLicencias from "@/components/ModalLicencias";
+import PiePagina from "@/components/PiePagina";
 import SeccionLicencias from "@/components/SeccionLicencias";
 import { beatDestacado, beats, type Beat } from "@/lib/beats";
 import { useCarrito } from "@/lib/useCarrito";
@@ -41,15 +42,15 @@ export default function Home() {
 
       <section id="catalogo" className="scroll-mt-16 bg-noche-fuerte">
         <div className="mx-auto max-w-6xl px-5 py-16 sm:px-10">
-          <h2 className="mb-8 font-display text-3xl uppercase">Beats destacados</h2>
+          <h2 className="mb-8 font-display text-3xl uppercase">Catálogo</h2>
 
-          <div className="hidden grid-cols-[2.5fr_1fr_1fr_1fr_1.3fr] gap-4 px-3 pb-2 text-sm text-hueso-suave md:grid">
+          <div className="hidden grid-cols-[2.5fr_1fr_1fr_1fr_1.3fr] gap-4 border-b border-white/10 px-3 pb-3 text-sm text-hueso-suave md:grid">
             <span>Título</span>
             <span>Género</span>
             <span>BPM</span>
             <span>Duración</span>
           </div>
-          <ul className="flex flex-col gap-2">
+          <ul>
             {beats.map((beat) => (
               <FilaBeat
                 key={beat.nombre}
@@ -64,6 +65,7 @@ export default function Home() {
       </section>
 
       <SeccionLicencias />
+      <PiePagina />
 
       {carritoAbierto && (
         <Carrito

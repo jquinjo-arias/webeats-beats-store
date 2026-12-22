@@ -26,7 +26,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className={`${anton.variable} ${inter.variable} antialiased bg-[#160B10] text-[#F5EDE4]`}>
+      <body className={`${anton.variable} ${inter.variable} antialiased bg-noche text-hueso`}>
         {children}
       </body>
     </html>

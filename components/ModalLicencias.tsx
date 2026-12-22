@@ -1,6 +1,6 @@
-import { useEffect, useRef } from "react";
 import type { Beat } from "@/lib/beats";
 import { formatoPrecio } from "@/lib/tienda";
+import Dialogo from "./Dialogo";
 import { IconoCerrar } from "./Iconos";
 import Portada from "./Portada";
 
@@ -14,25 +14,12 @@ type Props = {
 
 export default function ModalLicencias({ beat, estaEnCarrito, alAgregar, alVerCarrito, alCerrar }: Props) {
   const hayAgregadas = beat.licencias.some((l) => estaEnCarrito(l.tipo));
-  const ref = useRef<HTMLDialogElement>(null);
-
-  // <dialog> ya trae el fondo oscuro y se cierra con la tecla Escape.
-  useEffect(() => {
-    const dialogo = ref.current;
-    dialogo?.showModal();
-    return () => dialogo?.close();
-  }, []);
 
   return (
-    <dialog
-      ref={ref}
-      onCancel={alCerrar}
-      onClick={(e) => {
-        // El clic cae en el propio <dialog> solo cuando es en el fondo.
-        if (e.target === e.currentTarget) alCerrar();
-      }}
-      aria-labelledby="titulo-licencias"
-      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-white/15 bg-tarjeta text-hueso backdrop:bg-black/70"
+    <Dialogo
+      alCerrar={alCerrar}
+      titulo="titulo-licencias"
+      className="m-auto w-[calc(100%-2rem)] max-w-md rounded-2xl border border-white/15"
     >
       <div className="p-6">
         <div className="mb-5 flex items-center gap-4">
@@ -54,7 +41,7 @@ export default function ModalLicencias({ beat, estaEnCarrito, alAgregar, alVerCa
             return (
               <div
                 key={licencia.tipo}
-                className="flex items-center justify-between gap-3 rounded-xl bg-noche px-4 py-3"
+                className="flex items-center justify-between gap-3 rounded-lg bg-noche px-4 py-3"
               >
                 <div>
                   <p className="font-bold">{licencia.tipo}</p>
@@ -64,7 +51,7 @@ export default function ModalLicencias({ beat, estaEnCarrito, alAgregar, alVerCa
                   onClick={() => alAgregar(licencia.tipo)}
                   disabled={agregada}
                   aria-label={agregada ? undefined : `Agregar ${licencia.tipo} por ${formatoPrecio(licencia.precio)}`}
-                  className="shrink-0 rounded-full bg-mango px-4 py-2 text-sm font-bold text-noche enabled:hover:brightness-110 disabled:bg-selva disabled:text-hueso"
+                  className="shrink-0 rounded-lg bg-hueso px-4 py-2 text-sm font-bold text-noche enabled:hover:brightness-110 disabled:bg-selva disabled:text-hueso"
                 >
                   {agregada ? "Agregada" : formatoPrecio(licencia.precio)}
                 </button>
@@ -76,12 +63,12 @@ export default function ModalLicencias({ beat, estaEnCarrito, alAgregar, alVerCa
         {hayAgregadas && (
           <button
             onClick={alVerCarrito}
-            className="mt-5 w-full rounded-full border border-hueso-suave py-2.5 font-bold hover:border-hueso"
+            className="mt-5 w-full rounded-lg border border-white/25 py-2.5 font-bold hover:border-hueso"
           >
             Ver carrito
           </button>
         )}
       </div>
-    </dialog>
+    </Dialogo>
   );
 }

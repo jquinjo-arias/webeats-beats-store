@@ -29,7 +29,7 @@ export default function BarraReproduccion(props: Props) {
           <Portada tipo={beat.portada} className="w-12 rounded-md" />
           <div className="min-w-0">
             <p className="truncate font-bold">{beat.nombre}</p>
-            <p role="status" className={`text-xs ${error ? "text-mango" : "truncate text-hueso-suave"}`}>
+            <p role="status" className={`text-xs ${error ? "text-acento" : "truncate text-hueso-suave"}`}>
               {error ?? `${beat.genero}, ${beat.bpm} BPM`}
             </p>
           </div>
@@ -43,7 +43,7 @@ export default function BarraReproduccion(props: Props) {
             <button
               onClick={props.alAlternar}
               aria-label={sonando ? "Pausar" : "Reproducir"}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-hibisco text-noche hover:brightness-110"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-acento text-noche hover:brightness-110"
             >
               {sonando ? <IconoPausa /> : <IconoPlay />}
             </button>
@@ -63,7 +63,7 @@ export default function BarraReproduccion(props: Props) {
               onChange={(e) => props.alIrA(Number(e.target.value))}
               aria-label="Avance"
               aria-valuetext={`${formatoTiempo(tiempo)} de ${formatoTiempo(duracion)}`}
-              className="min-w-0 flex-1 accent-hibisco"
+              className="min-w-0 flex-1 accent-acento"
             />
             <span>{formatoTiempo(duracion)}</span>
           </div>
@@ -84,7 +84,7 @@ export default function BarraReproduccion(props: Props) {
           />
           <button
             onClick={props.alVerPrecios}
-            className="shrink-0 rounded-full bg-mango px-4 py-2 text-sm font-bold text-noche hover:brightness-110"
+            className="shrink-0 rounded-lg bg-hueso px-4 py-2 text-sm font-bold text-noche hover:brightness-110"
           >
             Desde {formatoPrecio(precioDesde(beat))}
           </button>

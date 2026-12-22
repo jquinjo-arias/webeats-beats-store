@@ -16,20 +16,20 @@ export default function Destacado({ beat, sonando, alReproducir, alVerPrecios }:
       <div>
         <h1 className="font-display text-5xl uppercase leading-none sm:text-6xl lg:text-7xl">
           El ritmo que <br />
-          <span className="text-hibisco">te mueve</span> primero.
+          <span className="text-acento">te mueve</span> primero.
         </h1>
         <p className="mt-5 text-lg text-hueso-suave">{tienda.descripcion}.</p>
         <div className="mt-8 flex flex-wrap gap-3">
           <button
             onClick={alReproducir}
-            className="flex items-center gap-2 rounded-full bg-hibisco px-6 py-3 font-bold text-noche hover:brightness-110"
+            className="flex items-center gap-2 rounded-lg bg-acento px-6 py-3 font-bold text-noche hover:brightness-110"
           >
             {sonando ? <IconoPausa /> : <IconoPlay />}
             {sonando ? "Pausar" : "Escuchar"} {beat.nombre}
           </button>
           <button
             onClick={alVerPrecios}
-            className="rounded-full border-2 border-mango px-6 py-3 font-bold text-mango hover:bg-mango hover:text-noche"
+            className="rounded-lg border border-white/25 px-6 py-3 font-bold hover:border-hueso"
           >
             Desde {formatoPrecio(precioDesde(beat))}
           </button>
@@ -37,7 +37,7 @@ export default function Destacado({ beat, sonando, alReproducir, alVerPrecios }:
       </div>
 
       <figure className="w-full max-w-sm md:justify-self-end">
-        <Portada tipo={beat.portada} className="w-full rounded-2xl" />
+        <Portada tipo={beat.portada} className="w-full rounded-xl" />
         <figcaption className="mt-4 flex items-baseline justify-between gap-4">
           <span className="font-display text-2xl uppercase">{beat.nombre}</span>
           <span className="text-sm text-hueso-suave">
