@@ -24,7 +24,7 @@ export function useReproductor() {
 
     setError(null);
     // Solo cargamos el audio si es otro beat; así, al pausar, sigue donde iba.
-    if (audio.src !== beat.audio) {
+    if (audio.getAttribute("src") !== beat.audio) {
       audio.src = beat.audio;
       setBeatActual(beat);
       setTiempo(0);

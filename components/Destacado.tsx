@@ -1,21 +1,20 @@
 import { precioDesde, type Beat } from "@/lib/beats";
 import { formatoPrecio, tienda } from "@/lib/tienda";
-import FondoOndas from "./FondoOndas";
 import { IconoPausa, IconoPlay } from "./Iconos";
 import Portada from "./Portada";
 
 type Props = {
   beat: Beat;
   sonando: boolean;
-  sonandoAlgo: boolean; // true si suena cualquier beat, no solo el destacado
+  fondo: React.ReactNode;
   alReproducir: () => void;
   alVerPrecios: () => void;
 };
 
-export default function Destacado({ beat, sonando, sonandoAlgo, alReproducir, alVerPrecios }: Props) {
+export default function Destacado({ beat, sonando, fondo, alReproducir, alVerPrecios }: Props) {
   return (
     <section className="relative isolate">
-      <FondoOndas enMovimiento={sonandoAlgo} />
+      {fondo}
       <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 sm:px-10 md:grid-cols-[1.3fr_1fr] md:py-16">
         <div>
           <h1 className="font-display text-5xl uppercase leading-none sm:text-6xl lg:text-7xl">

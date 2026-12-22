@@ -5,6 +5,7 @@ import BarraReproduccion from "@/components/BarraReproduccion";
 import Carrito from "@/components/Carrito";
 import Destacado from "@/components/Destacado";
 import FilaBeat from "@/components/FilaBeat";
+import FondoOndas from "@/components/FondoOndas";
 import Menu from "@/components/Menu";
 import ModalLicencias from "@/components/ModalLicencias";
 import PiePagina from "@/components/PiePagina";
@@ -36,7 +37,13 @@ export default function Home() {
       <Destacado
         beat={beatDestacado}
         sonando={estaSonando(beatDestacado)}
-        sonandoAlgo={reproductor.sonando}
+        fondo={
+          <FondoOndas
+            audioRef={audioRef}
+            url={beatActual?.audio ?? null}
+            sonando={reproductor.sonando}
+          />
+        }
         alReproducir={() => reproductor.alternar(beatDestacado)}
         alVerPrecios={() => setBeatSeleccionado(beatDestacado)}
       />
