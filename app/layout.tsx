@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Anton, Inter } from "next/font/google";
+import { nombreTienda, tienda } from "@/lib/tienda";
 import "./globals.css";
 
 const anton = Anton({
@@ -14,8 +15,8 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: "Loza Beats",
-  description: "Beats originales de reggaeton, afro y más",
+  title: nombreTienda,
+  description: tienda.descripcion,
 };
 
 export default function RootLayout({

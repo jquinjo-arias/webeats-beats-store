@@ -8,10 +8,19 @@
   --color-mango: #ffb627;
   --color-hibisco: #ff3d69;
   --color-selva: #0f6e56;
+  --color-tarjeta: #1e0f16;
   --color-hueso: #f5ede4;
   --color-hueso-suave: #c9bbb0;
 }
 
 body {
   font-family: var(--font-body);
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+button:not(:disabled) {
+  cursor: pointer;
 }
