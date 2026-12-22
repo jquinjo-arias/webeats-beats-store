@@ -10,6 +10,7 @@ type Props = {
 const LINEAS = 16;
 const VELOCIDAD = 1300; // píxeles por segundo que viaja cada golpe
 const SEPARACION = 17; // cuánto se abren las líneas entre sí con el bajo
+const VIBRACION = 5; // cuánto tiemblan las líneas con los platillos
 const AVANCE = 0.5; // qué tan rápido cambia la forma de las ondas
 
 type Estado = {
@@ -46,9 +47,14 @@ function dibujar(lienzo: HTMLCanvasElement, { ritmo, segundo, energia, fase }: E
   const largoOnda = Math.max(ancho, 900);
   const golpe = ritmo ? fuerzaEn(ritmo.graves, segundo) * energia : 0;
 
+  const platillos = ritmo ? fuerzaEn(ritmo.agudos, segundo) : 0;
+
   for (let linea = 0; linea < LINEAS; linea++) {
     const cercania = linea / (LINEAS - 1); // 0 = línea de arriba, 1 = la de abajo
     ctx.globalAlpha = Math.min(1, (0.2 + cercania * 0.32) * (1 + energia * 0.3 + golpe * 0.9));
+    // Las líneas vecinas tiemblan en sentidos opuestos para que se note más.
+    const sentido = linea % 2 ? 1 : -1;
+    const temblor = platillos * VIBRACION * sentido * Math.sin(segundo * Math.PI * 2 * 13);
     ctx.beginPath();
     for (let x = 0; x <= ancho + 6; x += 6) {
       const angulo = (x / largoOnda) * Math.PI * 2;
@@ -67,7 +73,8 @@ function dibujar(lienzo: HTMLCanvasElement, { ritmo, segundo, energia, fase }: E
         const alcance = energia * (0.3 + 0.7 * Math.exp(-distancia / 550));
         const bajo = fuerzaEn(ritmo.graves, momento) * alcance;
         y += bajo * ((linea - 11) * SEPARACION - 14);
-        y += fuerzaEn(ritmo.agudos, momento) * alcance * Math.sin(x * 0.16 + linea * 1.7) * 6;
+        // Los platillos hacen temblar la línea completa, como una cuerda de guitarra.
+        y += temblor * alcance * Math.sin(angulo * 1.5 + linea * 0.4);
       }
       ctx.lineTo(x, (contener(y) * alto) / 600);
     }
