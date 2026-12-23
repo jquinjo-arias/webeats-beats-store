@@ -24,6 +24,7 @@ body {
 }
 
 html {
+  color-scheme: dark;
   scroll-behavior: smooth;
   scroll-padding-top: 5rem; /* lo que mide el menú, que siempre está arriba */
 }
@@ -59,4 +60,210 @@ button:not(:disabled) {
   max-width: 110rem;
   margin-inline: auto;
   padding-inline: clamp(1.25rem, 5vw, 5rem);
+}
+
+/* Botones. El normal es claro; el de acento se reserva para la acción
+   principal de cada pantalla. */
+@utility boton {
+  border-radius: 0.625rem;
+  background: var(--color-hueso);
+  padding: 0.5rem 1rem;
+  text-align: center;
+  font-weight: 700;
+  color: var(--color-noche);
+  transition: background-color 150ms, filter 150ms, scale 150ms;
+
+  &:hover:not(:disabled) {
+    background: var(--color-acento);
+  }
+  &:active:not(:disabled) {
+    scale: 0.97;
+  }
+}
+
+.boton-acento {
+  background: var(--color-acento);
+
+  &:hover:not(:disabled) {
+    filter: brightness(1.1);
+  }
+}
+
+.boton-suave {
+  background: var(--color-tarjeta-clara);
+  color: var(--color-hueso);
+
+  &:hover:not(:disabled) {
+    background: #38343c;
+  }
+}
+
+/* Campos para escribir y elegir. */
+@utility campo {
+  height: 2.75rem;
+  min-width: 0;
+  border-radius: 0.625rem;
+  background: var(--color-tarjeta-clara);
+  padding-inline: 0.875rem;
+  color: var(--color-hueso);
+  transition: background-color 150ms;
+
+  &::placeholder {
+    color: var(--color-hueso-suave);
+  }
+  &:hover {
+    background: #38343c;
+  }
+}
+
+/* Un filtro que está haciendo efecto. */
+.campo-puesto,
+.campo-puesto:hover {
+  background: var(--color-acento);
+  color: var(--color-noche);
+}
+
+/* Desplegables. "base-select" deja darle estilo a la lista abierta. Los
+   navegadores que no lo conocen muestran la suya, que también funciona. */
+.panel,
+.lista::picker(select) {
+  border: 0;
+  border-radius: 0.875rem;
+  background: var(--color-tarjeta-clara);
+  color: var(--color-hueso);
+  box-shadow: 0 16px 40px rgb(0 0 0 / 0.55);
+}
+
+@supports (appearance: base-select) {
+  .lista,
+  .lista::picker(select) {
+    appearance: base-select;
+  }
+
+  .lista {
+    border: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+
+  /* Cerrada y sin elegir nada dice "Género"; abierta, "Todos los géneros". */
+  .lista-vacia {
+    font-size: 0;
+  }
+  .lista-vacia::before {
+    content: attr(data-etiqueta);
+    font-size: 1.0625rem;
+  }
+
+  .lista::picker-icon {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    margin: -0.25rem 0.2rem 0;
+    border: solid currentColor;
+    border-width: 0 2.5px 2.5px 0;
+    border-radius: 1px;
+    rotate: 45deg;
+    transition: rotate 150ms, margin 150ms;
+  }
+  .lista:open::picker-icon {
+    margin-top: 0.25rem;
+    rotate: 225deg;
+  }
+
+  .lista::picker(select) {
+    top: calc(anchor(bottom) + 0.375rem);
+    min-width: max(anchor-size(width), 12rem);
+    max-height: 20rem;
+    padding: 0.375rem;
+    opacity: 0;
+    translate: 0 -0.375rem;
+    transition: opacity 150ms, translate 150ms, overlay 150ms allow-discrete, display 150ms allow-discrete;
+  }
+  .lista:open::picker(select) {
+    opacity: 1;
+    translate: 0;
+  }
+  @starting-style {
+    .lista:open::picker(select) {
+      opacity: 0;
+      translate: 0 -0.375rem;
+    }
+  }
+
+  .lista option {
+    display: flex;
+    justify-content: space-between;
+    gap: 1.5rem;
+    font-size: 1.0625rem;
+    border-radius: 0.5rem;
+    padding: 0.5rem 0.625rem;
+  }
+  .lista option:hover,
+  .lista option:focus-visible {
+    outline: none;
+    background: rgb(255 255 255 / 0.1);
+  }
+  .lista option:checked {
+    font-weight: 700;
+    color: var(--color-acento);
+  }
+  .lista option::checkmark {
+    order: 1;
+  }
+}
+
+/* Las ventanas entran con un movimiento corto. */
+dialog[open] {
+  transition: opacity 200ms, translate 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@starting-style {
+  dialog[open] {
+    opacity: 0;
+    translate: 0 0.75rem;
+  }
+  dialog[open].desde-la-derecha {
+    translate: 3rem 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::picker(select) {
+    transition-duration: 0s !important;
+  }
+}
+
+/* Interruptor de encendido y apagado del panel. */
+.interruptor {
+  appearance: none;
+  flex-shrink: 0;
+  width: 2.75rem;
+  height: 1.625rem;
+  border-radius: 1rem;
+  background: #6b6670;
+  cursor: pointer;
+  transition: background-color 150ms;
+
+  &::before {
+    content: "";
+    display: block;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin: 0.1875rem;
+    border-radius: 50%;
+    background: var(--color-hueso);
+    transition: translate 150ms;
+  }
+  &:checked {
+    background: var(--color-acento);
+  }
+  &:checked::before {
+    translate: 1.125rem;
+    background: var(--color-noche);
+  }
 }

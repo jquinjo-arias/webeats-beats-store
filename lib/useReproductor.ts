@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { beats, type Beat } from "./beats";
+import type { Beat } from "./beats";
 
 export function useReproductor() {
   const audioRef = useRef<HTMLAudioElement>(null);
@@ -9,7 +9,7 @@ export function useReproductor() {
   const [sonando, setSonando] = useState(false);
   const [tiempo, setTiempo] = useState(0);
   const [volumen, setVolumen] = useState(1);
-  const [cola, setCola] = useState(beats); // en qué orden saltar
+  const [cola, setCola] = useState<Beat[]>([]); // en qué orden saltar
   const [error, setError] = useState<string | null>(null);
 
   // Reproduce un beat, o lo pausa si ya está sonando. "lista" son los beats
@@ -19,14 +19,14 @@ export function useReproductor() {
     if (!audio) return;
     setCola(lista);
 
-    if (beatActual?.nombre === beat.nombre && sonando) {
+    if (beatActual?.id === beat.id && sonando) {
       audio.pause();
       return;
     }
 
     setError(null);
     // Solo cargamos el audio si es otro beat; así, al pausar, sigue donde iba.
-    if (beatActual?.nombre !== beat.nombre || !audio.getAttribute("src")) {
+    if (beatActual?.id !== beat.id || !audio.getAttribute("src")) {
       audio.src = beat.audio;
       setBeatActual(beat);
       setTiempo(0);
@@ -44,7 +44,7 @@ export function useReproductor() {
 
   // paso = 1 va al siguiente y paso = -1 al anterior, dando la vuelta a la lista.
   function saltar(paso: 1 | -1) {
-    const actual = cola.findIndex((b) => b.nombre === beatActual?.nombre);
+    const actual = cola.findIndex((b) => b.id === beatActual?.id);
     alternar(cola[(actual + paso + cola.length) % cola.length]);
   }
 
@@ -52,7 +52,7 @@ export function useReproductor() {
   function irA(beat: Beat, segundos: number, lista = cola) {
     const audio = audioRef.current;
     if (!audio) return;
-    if (beatActual?.nombre !== beat.nombre || !audio.getAttribute("src")) alternar(beat, lista);
+    if (beatActual?.id !== beat.id || !audio.getAttribute("src")) alternar(beat, lista);
     audio.currentTime = segundos;
     setTiempo(segundos);
   }

@@ -1,8 +1,10 @@
 import Catalogo from "@/components/Catalogo";
 import SeccionLicencias from "@/components/SeccionLicencias";
+import { leerBeats } from "@/lib/catalogo";
 import { tienda } from "@/lib/tienda";
 
-export default function Inicio() {
+export default async function Inicio() {
+  const beats = await leerBeats();
   return (
     <main>
       <header className="contenedor pb-6 pt-8 md:pt-12 xl:pb-5 xl:pt-5">
@@ -15,7 +17,7 @@ export default function Inicio() {
       {/* En pantallas grandes, las licencias van al lado de los beats. */}
       <div className="contenedor xl:grid xl:grid-cols-[1fr_20rem] xl:items-start xl:gap-12 2xl:grid-cols-[1fr_24rem] 2xl:gap-20">
         <Catalogo />
-        <SeccionLicencias />
+        <SeccionLicencias beats={beats} />
       </div>
     </main>
   );

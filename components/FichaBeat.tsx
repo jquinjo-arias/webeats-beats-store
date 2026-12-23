@@ -1,7 +1,6 @@
 "use client";
 
-import { beats, rutaDe, type Beat } from "@/lib/beats";
-import { ondaDe } from "@/lib/ondas";
+import { rutaDe, type Beat } from "@/lib/beats";
 import { formatoTiempo } from "@/lib/tienda";
 import BotonCompartir from "./BotonCompartir";
 import BotonFavorito from "./BotonFavorito";
@@ -14,21 +13,21 @@ import { useTienda } from "./Tienda";
 
 // Todo lo que se ve en la página de un beat.
 export default function FichaBeat({ beat }: { beat: Beat }) {
-  const { reproductor, carrito, abrirCarrito } = useTienda();
-  const puesto = reproductor.beatActual?.nombre === beat.nombre;
+  const { beats, reproductor, carrito, abrirCarrito } = useTienda();
+  const puesto = reproductor.beatActual?.id === beat.id;
   const sonando = puesto && reproductor.sonando;
   const tiempo = puesto ? reproductor.tiempo : 0;
 
   // Primero los del mismo género; después, el resto.
   const otros = beats
-    .filter((otro) => otro.nombre !== beat.nombre)
+    .filter((otro) => otro.id !== beat.id)
     .sort((a, b) => Number(b.genero === beat.genero) - Number(a.genero === beat.genero))
     .slice(0, 4);
 
   return (
     <main className="contenedor pb-6 pt-4 md:pt-8">
       <div className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10 lg:gap-16">
-        <Portada tipo={beat.portada} className="w-full max-w-72 md:max-w-[30rem]" />
+        <Portada tipo={beat.portada} className="w-full max-w-72 rounded-2xl md:max-w-[30rem]" />
 
         <div>
           <h1 className="text-balance font-display text-3xl leading-tight sm:text-[2.6rem] xl:text-5xl">{beat.nombre}</h1>
@@ -55,7 +54,7 @@ export default function FichaBeat({ beat }: { beat: Beat }) {
               className="h-14"
             />
             <span className="text-sm tabular-nums text-hueso-suave">
-              {formatoTiempo(Math.round(ondaDe(beat.audio).duracion))}
+              {formatoTiempo(Math.round(beat.duracion))}
             </span>
           </div>
 
@@ -65,12 +64,12 @@ export default function FichaBeat({ beat }: { beat: Beat }) {
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
             {carrito.items.length > 0 && (
-              <button onClick={abrirCarrito} className="rounded-md bg-acento px-4 py-2.5 font-bold text-noche hover:brightness-110">
+              <button onClick={abrirCarrito} className="boton boton-acento">
                 Ver carrito
               </button>
             )}
             <BotonCompartir titulo={beat.nombre} ruta={rutaDe(beat)} />
-            <BotonFavorito nombre={beat.nombre} />
+            <BotonFavorito beat={beat} />
           </div>
         </div>
       </div>
@@ -82,7 +81,7 @@ export default function FichaBeat({ beat }: { beat: Beat }) {
           </h2>
           <ul>
             {otros.map((otro) => (
-              <FilaBeat key={otro.nombre} beat={otro} lista={[beat, ...otros]} />
+              <FilaBeat key={otro.id} beat={otro} lista={[beat, ...otros]} />
             ))}
           </ul>
         </section>

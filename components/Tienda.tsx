@@ -13,6 +13,7 @@ import ModalLicencias from "./ModalLicencias";
 import PiePagina from "./PiePagina";
 
 type Contexto = {
+  beats: Beat[];
   reproductor: Omit<ReturnType<typeof useReproductor>, "eventosAudio">;
   carrito: ReturnType<typeof useCarrito>;
   favoritos: ReturnType<typeof useFavoritos>;
@@ -33,12 +34,14 @@ export function useTienda() {
 
 // Envuelve todas las páginas. Como no se desmonta al cambiar de página, la
 // música sigue sonando y los filtros se conservan.
-export default function Tienda({ children }: { children: React.ReactNode }) {
+type Props = { beats: Beat[]; whatsapp: string; children: React.ReactNode };
+
+export default function Tienda({ beats, whatsapp, children }: Props) {
   const [beatSeleccionado, setBeatSeleccionado] = useState<Beat | null>(null);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const [filtros, setFiltros] = useState(sinFiltros);
-  const carrito = useCarrito();
-  const favoritos = useFavoritos();
+  const carrito = useCarrito(beats);
+  const favoritos = useFavoritos(beats);
   const { eventosAudio, ...reproductor } = useReproductor();
   const { audioRef, beatActual } = reproductor;
 
@@ -50,6 +53,7 @@ export default function Tienda({ children }: { children: React.ReactNode }) {
   return (
     <ContextoTienda
       value={{
+        beats,
         reproductor,
         carrito,
         favoritos,
@@ -70,6 +74,7 @@ export default function Tienda({ children }: { children: React.ReactNode }) {
         <Carrito
           items={carrito.items}
           total={carrito.total}
+          whatsapp={whatsapp}
           alQuitar={carrito.quitar}
           alCerrar={() => setCarritoAbierto(false)}
         />

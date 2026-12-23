@@ -27,7 +27,7 @@ export default function BotonCompartir({ titulo, ruta }: Props) {
 
   return (
     <>
-      <button onClick={compartir} className="rounded-md bg-tarjeta-clara px-4 py-2.5 font-bold hover:text-acento">
+      <button onClick={compartir} className="boton boton-suave">
         {aviso || "Compartir"}
       </button>
       <span role="status" className="sr-only">

@@ -10,7 +10,7 @@ type Props = {
 
 export default function Menu({ cantidad, carritoAbierto, alTocarCarrito }: Props) {
   return (
-    <nav className="sticky top-0 z-40 bg-noche">
+    <nav className="sticky top-0 z-40 bg-noche/90 backdrop-blur-md">
       <div className="contenedor flex items-center justify-between gap-3 py-4">
       <Link href="/" className="font-display text-lg sm:text-[1.375rem]">
         {tienda.nombre}

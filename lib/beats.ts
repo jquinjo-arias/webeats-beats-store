@@ -1,85 +1,49 @@
-import { simplificar } from "./texto";
+// Una portada dibujada, o la dirección de una imagen subida desde el panel.
+export type Portada = string;
 
-export type Licencia = {
-  tipo: string;
-  detalle: string;
-  precio: number;
-};
+export type Licencia = { tipo: string; detalle: string; precio: number };
 
-// Una portada dibujada, o una imagen tuya guardada en public/portadas.
-export type Portada = "luna" | "tambor" | "bocina" | `/portadas/${string}`;
-
+// Lo que la tienda muestra de cada beat.
 export type Beat = {
+  id: string; // también es su dirección: /beats/perreo-nocturno
   nombre: string;
   portada: Portada;
   genero: string;
   bpm: number;
   tonalidad: string;
-  audio: string;
+  audio: string; // la muestra, nunca el archivo completo
+  duracion: number;
+  picos: number[]; // 90 alturas de 0 a 100 para dibujar la onda
   licencias: Licencia[];
 };
 
-// Los audios son de prueba y están en public/muestras. Para usar los reales,
-// pon ahí el MP3 de muestra (nunca el archivo completo) y cambia la ruta.
-// La onda y la duración se calculan solas al correr npm run dev.
-//
-// OJO: los precios son de ejemplo, en pesos colombianos y sin puntos.
-export const beats: Beat[] = [
-  {
-    nombre: "Perreo Nocturno",
-    portada: "luna",
-    genero: "Reggaeton",
-    bpm: 96,
-    tonalidad: "La menor",
-    audio: "/muestras/perreo-nocturno.mp3",
-    licencias: [
-      { tipo: "MP3", detalle: "Hasta 1M streams", precio: 90000 },
-      { tipo: "WAV", detalle: "Hasta 5M streams", precio: 220000 },
-      { tipo: "Exclusiva", detalle: "Derechos completos", precio: 1500000 },
-    ],
-  },
-  {
-    nombre: "Tambó",
-    portada: "tambor",
-    genero: "Afrobeat",
-    bpm: 104,
-    tonalidad: "Re menor",
-    audio: "/muestras/tambo.mp3",
-    licencias: [
-      { tipo: "MP3", detalle: "Hasta 1M streams", precio: 80000 },
-      { tipo: "WAV", detalle: "Hasta 5M streams", precio: 200000 },
-      { tipo: "Exclusiva", detalle: "Derechos completos", precio: 1400000 },
-    ],
-  },
-  {
-    nombre: "Dembow Sucio",
-    portada: "bocina",
-    genero: "Dembow",
-    bpm: 110,
-    tonalidad: "Mi menor",
-    audio: "/muestras/dembow-sucio.mp3",
-    licencias: [
-      { tipo: "MP3", detalle: "Hasta 1M streams", precio: 100000 },
-      { tipo: "WAV", detalle: "Hasta 5M streams", precio: 250000 },
-      { tipo: "Exclusiva", detalle: "Derechos completos", precio: 1800000 },
-    ],
-  },
-];
+// Así se guarda un beat en la base de datos (ver scripts/base.mjs).
+export type FilaBase = Omit<Beat, "licencias"> & {
+  precio_mp3: number | null;
+  precio_wav: number | null;
+  precio_exclusiva: number | null;
+};
+
+// Las licencias que se venden. Sin precio, ese beat no ofrece esa licencia.
+export const LICENCIAS = [
+  { tipo: "MP3", detalle: "Hasta 1M streams", campo: "precio_mp3" },
+  { tipo: "WAV", detalle: "Hasta 5M streams", campo: "precio_wav" },
+  { tipo: "Exclusiva", detalle: "Derechos completos", campo: "precio_exclusiva" },
+] as const;
+
+export function aBeat(fila: FilaBase): Beat {
+  const { id, nombre, portada, genero, bpm, tonalidad, audio, duracion, picos } = fila;
+  const licencias = LICENCIAS.flatMap(({ tipo, detalle, campo }) => {
+    const precio = fila[campo];
+    return precio === null ? [] : [{ tipo, detalle, precio }];
+  });
+  return { id, nombre, portada, genero, bpm, tonalidad, audio, duracion, picos, licencias };
+}
 
 export function precioDesde(beat: Beat) {
   return Math.min(...beat.licencias.map((licencia) => licencia.precio));
 }
 
-// La dirección de cada beat sale de su nombre: "Perreo Nocturno" queda en
-// /beats/perreo-nocturno. Por eso dos beats no pueden llamarse igual.
-export function slugDe(beat: Beat) {
-  return simplificar(beat.nombre).replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}
-
 export function rutaDe(beat: Beat) {
-  return `/beats/${slugDe(beat)}`;
-}
-
-export function buscarBeat(slug: string) {
-  return beats.find((beat) => slugDe(beat) === slug);
+  return `/beats/${beat.id}`;
 }

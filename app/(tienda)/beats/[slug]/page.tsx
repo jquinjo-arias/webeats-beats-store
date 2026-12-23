@@ -1,16 +1,22 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import FichaBeat from "@/components/FichaBeat";
-import { beats, buscarBeat, rutaDe, slugDe } from "@/lib/beats";
+import { rutaDe } from "@/lib/beats";
+import { leerBeats } from "@/lib/catalogo";
 import { nombreTienda } from "@/lib/tienda";
 
-// Crea una página por cada beat del catálogo al compilar.
-export function generateStaticParams() {
-  return beats.map((beat) => ({ slug: slugDe(beat) }));
+async function buscarBeat(slug: string) {
+  return (await leerBeats()).find((beat) => beat.id === slug);
+}
+
+// Crea una página por beat al compilar. Las de beats nuevos se crean en la
+// primera visita.
+export async function generateStaticParams() {
+  return (await leerBeats()).map((beat) => ({ slug: beat.id }));
 }
 
 export async function generateMetadata({ params }: PageProps<"/beats/[slug]">): Promise<Metadata> {
-  const beat = buscarBeat((await params).slug);
+  const beat = await buscarBeat((await params).slug);
   if (!beat) return {};
   const descripcion = `Beat de ${beat.genero}, ${beat.bpm} BPM, ${beat.tonalidad}. Escúchalo y elige tu licencia.`;
   return {
@@ -29,7 +35,7 @@ export async function generateMetadata({ params }: PageProps<"/beats/[slug]">): 
 }
 
 export default async function PaginaBeat({ params }: PageProps<"/beats/[slug]">) {
-  const beat = buscarBeat((await params).slug);
+  const beat = await buscarBeat((await params).slug);
   if (!beat) notFound();
   return <FichaBeat beat={beat} />;
 }

@@ -1,6 +1,5 @@
 import { useEffect, useRef, type RefObject } from "react";
 import type { Beat } from "@/lib/beats";
-import { ondaDe } from "@/lib/ondas";
 import { formatoTiempo } from "@/lib/tienda";
 
 type Props = {
@@ -14,13 +13,11 @@ type Props = {
   alIrA: (segundos: number) => void;
 };
 
-const BARRAS = 90;
-
 // La onda del beat: lo que ya sonó va en color. Se toca para adelantar.
 export default function OndaReproductor(props: Props) {
   const { beat, sonando, tiempo, audioRef, alIrA, puesto = true, etiqueta = "Avance", className = "h-9" } = props;
   const ref = useRef<HTMLDivElement>(null);
-  const { duracion, picos } = ondaDe(beat.audio);
+  const { duracion, picos } = beat;
 
   useEffect(() => {
     const audio = audioRef.current;
@@ -39,16 +36,14 @@ export default function OndaReproductor(props: Props) {
     return () => cancelAnimationFrame(cuadro);
   }, [audioRef, duracion, puesto, sonando, tiempo]);
 
-  const grupo = picos.length / BARRAS;
-  const barras = Array.from({ length: BARRAS }, (_, i) => Math.max(6, ...picos.slice(i * grupo, (i + 1) * grupo)));
-  const dibujo = barras.map((alto, i) => `M${i * 4 + 1.5} ${50 - alto / 2}v${alto}`).join("");
+  const dibujo = picos.map((alto, i) => `M${i * 4 + 1.5} ${50 - alto / 2}v${alto}`).join("");
 
   return (
     <div ref={ref} className={`onda relative min-w-0 flex-1 ${className}`}>
       {["text-white/30", "onda-sonada text-acento"].map((clase) => (
         <svg
           key={clase}
-          viewBox={`0 0 ${BARRAS * 4 - 1} 100`}
+          viewBox={`0 0 ${picos.length * 4 - 1} 100`}
           preserveAspectRatio="none"
           aria-hidden="true"
           className={`absolute inset-0 h-full w-full ${clase}`}

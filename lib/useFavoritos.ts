@@ -1,22 +1,22 @@
 "use client";
 
 import { useMemo } from "react";
-import { beats } from "./beats";
+import type { Beat } from "./beats";
 import { crearGuardado, leerLista } from "./guardado";
 
 const guardado = crearGuardado("favoritos");
 
-export function useFavoritos() {
+export function useFavoritos(beats: Beat[]) {
   const texto = guardado.useTexto();
   // Solo cuentan los beats que siguen en el catálogo.
-  const nombres = useMemo(
-    () => beats.map((beat) => beat.nombre).filter((nombre) => leerLista(texto).includes(nombre)),
-    [texto],
+  const ids = useMemo(
+    () => beats.map((beat) => beat.id).filter((id) => leerLista(texto).includes(id)),
+    [texto, beats],
   );
 
-  function alternar(nombre: string) {
-    guardado.guardar(nombres.includes(nombre) ? nombres.filter((n) => n !== nombre) : [...nombres, nombre]);
+  function alternar(id: string) {
+    guardado.guardar(ids.includes(id) ? ids.filter((otro) => otro !== id) : [...ids, id]);
   }
 
-  return { nombres, alternar };
+  return { ids, alternar };
 }

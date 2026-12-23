@@ -54,14 +54,14 @@ const bocina = (
 export const dibujos = { luna, tambor, bocina };
 
 export function esDibujo(tipo: TipoPortada): tipo is keyof typeof dibujos {
-  return tipo in dibujos;
+  return Object.hasOwn(dibujos, tipo);
 }
 
 type Props = { tipo: TipoPortada; className?: string };
 
 export default function Portada({ tipo, className = "" }: Props) {
   if (!esDibujo(tipo)) {
-    return <Image src={tipo} alt="" width={960} height={960} sizes="(min-width: 768px) 30rem, 18rem" className={`aspect-square shrink-0 object-cover ${className}`} />;
+    return <Image src={tipo} alt="" width={960} height={960} sizes={className.includes("max-w") ? "(min-width: 768px) 30rem, 18rem" : "5rem"} className={`aspect-square shrink-0 object-cover ${className}`} />;
   }
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" className={`aspect-square shrink-0 ${className}`}>

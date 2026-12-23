@@ -1,22 +1,21 @@
-import { beats } from "@/lib/beats";
+import { LICENCIAS, type Beat } from "@/lib/beats";
 import { formatoPrecio } from "@/lib/tienda";
-
-// Los tipos salen del primer beat: MP3, WAV y Exclusiva.
-const licencias = beats[0].licencias.map(({ tipo, detalle }) => ({
-  tipo,
-  detalle,
-  // El precio más bajo de ese tipo entre todos los beats.
-  desde: Math.min(...beats.flatMap((beat) => beat.licencias.filter((l) => l.tipo === tipo).map((l) => l.precio))),
-}));
 
 // Los colores de las portadas, uno por licencia.
 const colores = ["bg-hibisco text-noche", "bg-mango text-noche", "bg-selva text-hueso"];
 
-export default function SeccionLicencias() {
+export default function SeccionLicencias({ beats }: { beats: Beat[] }) {
+  // De cada licencia, el precio más bajo entre los beats que la ofrecen.
+  const licencias = LICENCIAS.flatMap(({ tipo, detalle }) => {
+    const precios = beats.flatMap((beat) => beat.licencias.filter((l) => l.tipo === tipo).map((l) => l.precio));
+    return precios.length ? [{ tipo, detalle, desde: Math.min(...precios) }] : [];
+  });
+  if (licencias.length === 0) return null;
+
   return (
     <section id="licencias" className="pb-12 xl:pb-6 xl:sticky xl:top-24">
       <h2 className="font-display text-2xl sm:text-[1.75rem]">Licencias</h2>
-      <div className="mt-5 grid xl:mt-3 sm:grid-cols-3 xl:grid-cols-1">
+      <div className="mt-5 grid overflow-hidden rounded-2xl xl:mt-3 sm:grid-cols-3 xl:grid-cols-1">
         {licencias.map((licencia, i) => (
           <div
             key={licencia.tipo}

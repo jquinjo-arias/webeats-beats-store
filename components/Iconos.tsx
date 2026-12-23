@@ -92,3 +92,19 @@ export function IconoCorazon({ lleno, className = "h-5 w-5" }: Props & { lleno: 
     </svg>
   );
 }
+
+export function IconoBuscar(props: Props) {
+  return (
+    <Icono {...props}>
+      <path d="M10.5 4a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13Zm5 11.5L20 20" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+    </Icono>
+  );
+}
+
+export function IconoFlecha(props: Props) {
+  return (
+    <Icono {...props}>
+      <path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" />
+    </Icono>
+  );
+}

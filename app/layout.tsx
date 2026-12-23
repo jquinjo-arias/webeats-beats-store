@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { Bowlby_One, Karla } from "next/font/google";
-import Tienda from "@/components/Tienda";
 import { nombreTienda, tienda } from "@/lib/tienda";
 import "./globals.css";
 
@@ -39,7 +38,7 @@ export default function RootLayout({
   return (
     <html lang="es" data-scroll-behavior="smooth">
       <body className={`${bowlby.variable} ${karla.variable} antialiased bg-noche text-hueso`}>
-        <Tienda>{children}</Tienda>
+        {children}
       </body>
     </html>
   );

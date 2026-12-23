@@ -1,7 +1,6 @@
 import type { RefObject } from "react";
 import Link from "next/link";
 import { precioDesde, rutaDe, type Beat } from "@/lib/beats";
-import { ondaDe } from "@/lib/ondas";
 import { formatoPrecio, formatoTiempo } from "@/lib/tienda";
 import { IconoAnterior, IconoPausa, IconoPlay, IconoSiguiente, IconoVolumen } from "./Iconos";
 import OndaReproductor from "./OndaReproductor";
@@ -26,11 +25,11 @@ export default function BarraReproduccion(props: Props) {
   return (
     <section
       aria-label="Reproductor"
-      className="fixed inset-x-0 bottom-0 z-40 bg-tarjeta pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
+      className="fixed inset-x-0 bottom-0 z-40 bg-tarjeta shadow-[0_-12px_32px_rgb(0_0_0/0.35)] pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
     >
       <div className="contenedor grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 md:grid-cols-[1fr_1.6fr_1fr]">
         <div className="flex min-w-0 items-center gap-3">
-          <Portada tipo={beat.portada} className="w-12" />
+          <Portada tipo={beat.portada} className="w-12 rounded-lg" />
           <div className="min-w-0">
             <Link href={rutaDe(beat)} className="block truncate font-bold underline-offset-4 hover:underline">
               {beat.nombre}
@@ -49,7 +48,7 @@ export default function BarraReproduccion(props: Props) {
             <button
               onClick={props.alAlternar}
               aria-label={sonando ? "Pausar" : "Reproducir"}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-acento text-noche hover:brightness-110"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-acento text-noche transition-[filter,scale] hover:brightness-110 active:scale-95"
             >
               {sonando ? <IconoPausa /> : <IconoPlay />}
             </button>
@@ -60,7 +59,7 @@ export default function BarraReproduccion(props: Props) {
           <div className="col-span-2 flex items-center gap-3 text-sm tabular-nums text-hueso-suave">
             <span>{formatoTiempo(tiempo)}</span>
             <OndaReproductor beat={beat} sonando={sonando} tiempo={tiempo} audioRef={props.audioRef} alIrA={props.alIrA} />
-            <span>{formatoTiempo(Math.round(ondaDe(beat.audio).duracion))}</span>
+            <span>{formatoTiempo(Math.round(beat.duracion))}</span>
           </div>
         </div>
 
@@ -79,7 +78,7 @@ export default function BarraReproduccion(props: Props) {
           />
           <button
             onClick={props.alVerPrecios}
-            className="shrink-0 rounded-md bg-hueso px-4 py-2 text-sm font-bold text-noche hover:brightness-110"
+            className="boton shrink-0 text-sm"
           >
             Desde {formatoPrecio(precioDesde(beat))}
           </button>

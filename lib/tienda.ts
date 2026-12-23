@@ -3,9 +3,6 @@ export const tienda = {
   nombre: "Mosar",
   apellido: "Beats",
   descripcion: "Beats originales de reggaeton, afro y más",
-  // Tu número con código de país y sin espacios, por ejemplo "573001234567".
-  // Al ponerlo aparece el botón para pedir por WhatsApp en el carrito.
-  whatsapp: "",
   url: "https://mosar-beats.vercel.app", // cámbiala cuando tengas tu dominio
 };
 
@@ -20,6 +17,6 @@ export function formatoTiempo(segundos: number) {
   return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
 }
 
-export function enlaceWhatsApp(mensaje: string) {
-  return `https://wa.me/${tienda.whatsapp}?text=${encodeURIComponent(mensaje)}`;
+export function enlaceWhatsApp(numero: string, mensaje: string) {
+  return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
 }

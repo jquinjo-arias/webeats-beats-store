@@ -2,7 +2,8 @@ import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { dibujos, esDibujo } from "@/components/Portada";
-import { beats, buscarBeat, slugDe, type Beat } from "@/lib/beats";
+import type { Beat } from "@/lib/beats";
+import { leerBeats } from "@/lib/catalogo";
 import { nombreTienda } from "@/lib/tienda";
 
 // La imagen que sale al compartir la página de un beat.
@@ -10,8 +11,8 @@ export const alt = "Portada del beat";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export function generateStaticParams() {
-  return beats.map((beat) => ({ slug: slugDe(beat) }));
+export async function generateStaticParams() {
+  return (await leerBeats()).map((beat) => ({ slug: beat.id }));
 }
 
 async function portada(beat: Beat) {
@@ -22,13 +23,16 @@ async function portada(beat: Beat) {
       </svg>
     );
   }
-  const archivo = await readFile(join(process.cwd(), "public", beat.portada));
-  const tipo = beat.portada.endsWith(".png") ? "png" : "jpeg";
-  return <img src={`data:image/${tipo};base64,${archivo.toString("base64")}`} alt="" width={630} height={630} style={{ objectFit: "cover" }} />;
+  // Si la imagen no carga, se comparte solo el texto en vez de fallar.
+  const respuesta = await fetch(beat.portada).catch(() => null);
+  if (!respuesta?.ok) return null;
+  const datos = Buffer.from(await respuesta.arrayBuffer()).toString("base64");
+  return <img src={`data:image/jpeg;base64,${datos}`} alt="" width={630} height={630} style={{ objectFit: "cover" }} />;
 }
 
 export default async function Imagen({ params }: { params: Promise<{ slug: string }> }) {
-  const beat = buscarBeat((await params).slug);
+  const { slug } = await params;
+  const beat = (await leerBeats()).find(({ id }) => id === slug);
   if (!beat) return new Response("No existe", { status: 404 });
   const letra = await readFile(join(process.cwd(), "assets/BowlbyOne-Regular.ttf"));
 

@@ -5,8 +5,7 @@ export type Filtros = {
   texto: string;
   genero: string; // vacío = todos
   tonalidad: string; // vacío = todas
-  bpmMin: string; // texto, porque es lo que se está escribiendo
-  bpmMax: string;
+  bpm: [number, number] | null; // desde y hasta
   soloFavoritos: boolean;
   orden: "tienda" | "precio" | "bpm" | "nombre";
 };
@@ -15,16 +14,14 @@ export const sinFiltros: Filtros = {
   texto: "",
   genero: "",
   tonalidad: "",
-  bpmMin: "",
-  bpmMax: "",
+  bpm: null,
   soloFavoritos: false,
   orden: "tienda",
 };
 
 export function filtrar(beats: Beat[], filtros: Filtros, favoritos: string[]) {
   const palabras = simplificar(filtros.texto).split(/\s+/);
-  const minimo = Number(filtros.bpmMin) || 0;
-  const maximo = Number(filtros.bpmMax) || Infinity;
+  const [minimo, maximo] = filtros.bpm ?? [0, Infinity];
 
   const encontrados = beats.filter((beat) => {
     const datos = simplificar(`${beat.nombre} ${beat.genero} ${beat.tonalidad} ${beat.bpm}`);
@@ -34,7 +31,7 @@ export function filtrar(beats: Beat[], filtros: Filtros, favoritos: string[]) {
       (!filtros.tonalidad || beat.tonalidad === filtros.tonalidad) &&
       beat.bpm >= minimo &&
       beat.bpm <= maximo &&
-      (!filtros.soloFavoritos || favoritos.includes(beat.nombre))
+      (!filtros.soloFavoritos || favoritos.includes(beat.id))
     );
   });
 

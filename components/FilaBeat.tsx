@@ -15,18 +15,23 @@ type Props = {
 
 export default function FilaBeat({ beat, lista }: Props) {
   const { reproductor, verPrecios } = useTienda();
-  const sonando = reproductor.sonando && reproductor.beatActual?.nombre === beat.nombre;
+  const puesto = reproductor.beatActual?.id === beat.id;
+  const sonando = puesto && reproductor.sonando;
 
   return (
-    <li className="flex items-center gap-3 py-2.5 sm:gap-4">
+    <li
+      className={`-mx-2.5 flex items-center gap-3 rounded-xl p-2.5 transition-colors sm:gap-4 ${
+        puesto ? "bg-tarjeta" : "hover:bg-tarjeta/70"
+      }`}
+    >
       <button
         onClick={() => reproductor.alternar(beat, lista)}
         aria-label={`${sonando ? "Pausar" : "Reproducir"} ${beat.nombre}`}
-        className="group relative shrink-0"
+        className="group relative shrink-0 overflow-hidden rounded-lg"
       >
         <Portada tipo={beat.portada} className="w-16 sm:w-[4.5rem]" />
         <span
-          className={`absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center text-noche group-hover:bg-acento ${
+          className={`absolute bottom-0 right-0 flex h-8 w-8 items-center justify-center rounded-tl-lg text-noche transition-colors group-hover:bg-acento ${
             sonando ? "bg-acento" : "bg-hueso"
           }`}
         >
@@ -35,7 +40,7 @@ export default function FilaBeat({ beat, lista }: Props) {
       </button>
 
       <div className="min-w-0 flex-1 lg:flex lg:items-center lg:gap-4">
-        <h2 className={`text-lg font-bold leading-tight lg:flex-1 lg:text-xl ${sonando ? "text-acento" : ""}`}>
+        <h2 className={`text-lg font-bold leading-tight lg:flex-1 lg:text-xl ${puesto ? "text-acento" : ""}`}>
           <Link href={rutaDe(beat)} className="underline-offset-4 hover:underline">
             {beat.nombre}
           </Link>
@@ -51,12 +56,12 @@ export default function FilaBeat({ beat, lista }: Props) {
 
       {/* En celular no cabe; ahí está en la página del beat. */}
       <div className="hidden sm:block">
-        <BotonFavorito nombre={beat.nombre} />
+        <BotonFavorito beat={beat} />
       </div>
       <button
         onClick={() => verPrecios(beat)}
         aria-label={`Ver precios de ${beat.nombre}. Desde ${formatoPrecio(precioDesde(beat))}`}
-        className="shrink-0 rounded-md bg-hueso px-3 py-2 text-center font-bold tabular-nums text-noche hover:bg-acento sm:min-w-[10.25rem]"
+        className="boton shrink-0 px-3 tabular-nums sm:min-w-[10.25rem]"
       >
         <span className="hidden sm:inline">Desde </span>
         {formatoPrecio(precioDesde(beat))}
