@@ -4,7 +4,7 @@ import { del, issueSignedToken, presignUrl } from "@vercel/blob";
 // Hay dos almacenes: uno público para lo que se ve y se oye en la tienda, y
 // uno privado para los beats completos.
 const ALMACENES = {
-  public: { token: process.env.MUESTRAS_READ_WRITE_TOKEN, storeId: process.env.MUESTRAS_STORE_ID },
+  public: { token: process.env.BLOB_READ_WRITE_TOKEN, storeId: process.env.BLOB_STORE_ID },
   private: { token: process.env.COMPLETOS_READ_WRITE_TOKEN, storeId: process.env.COMPLETOS_STORE_ID },
 };
 
