@@ -3,13 +3,13 @@
 import { useState } from "react";
 import BarraReproduccion from "@/components/BarraReproduccion";
 import Carrito from "@/components/Carrito";
-import Destacado from "@/components/Destacado";
-import FilaBeat from "@/components/FilaBeat";
 import Menu from "@/components/Menu";
 import ModalLicencias from "@/components/ModalLicencias";
 import PiePagina from "@/components/PiePagina";
 import SeccionLicencias from "@/components/SeccionLicencias";
-import { beatDestacado, beats, type Beat } from "@/lib/beats";
+import TarjetaBeat from "@/components/TarjetaBeat";
+import { beats, type Beat } from "@/lib/beats";
+import { tienda } from "@/lib/tienda";
 import { useCarrito } from "@/lib/useCarrito";
 import { useReproductor } from "@/lib/useReproductor";
 
@@ -19,8 +19,6 @@ export default function Home() {
   const carrito = useCarrito();
   const { audioRef, eventosAudio, ...reproductor } = useReproductor();
   const { beatActual } = reproductor;
-  // Arriba se muestra el beat que está puesto; si no hay ninguno, el destacado.
-  const beatPortada = beatActual ?? beatDestacado;
 
   function estaSonando(beat: Beat) {
     return reproductor.sonando && beatActual?.nombre === beat.nombre;
@@ -35,36 +33,25 @@ export default function Home() {
         alTocarCarrito={() => setCarritoAbierto(!carritoAbierto)}
       />
 
-      <Destacado
-        beat={beatPortada}
-        sonando={estaSonando(beatPortada)}
-        audioRef={audioRef}
-        alReproducir={() => reproductor.alternar(beatPortada)}
-        alVerPrecios={() => setBeatSeleccionado(beatPortada)}
-      />
+      <header className="mx-auto max-w-6xl px-5 pb-8 pt-10 sm:px-8 md:pt-14">
+        <h1 className="text-balance font-display text-4xl leading-tight sm:text-5xl lg:text-6xl">
+          El ritmo que te mueve primero
+        </h1>
+        <p className="mt-2 text-lg text-hueso-suave">{tienda.descripcion}</p>
+      </header>
 
-      <section id="catalogo" className="scroll-mt-16 bg-noche-fuerte">
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-10">
-          <h2 className="mb-8 font-display text-3xl uppercase">Catálogo</h2>
-
-          <div className="hidden grid-cols-[2.5fr_1fr_1fr_1fr_1.3fr] gap-4 border-b border-white/10 px-3 pb-3 text-sm text-hueso-suave md:grid">
-            <span>Título</span>
-            <span>Género</span>
-            <span>BPM</span>
-            <span>Duración</span>
-          </div>
-          <ul>
-            {beats.map((beat) => (
-              <FilaBeat
-                key={beat.nombre}
-                beat={beat}
-                sonando={estaSonando(beat)}
-                alReproducir={() => reproductor.alternar(beat)}
-                alVerPrecios={() => setBeatSeleccionado(beat)}
-              />
-            ))}
-          </ul>
-        </div>
+      <section id="catalogo" aria-label="Catálogo" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-16 sm:px-8">
+        <ul className="grid gap-5 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10">
+          {beats.map((beat) => (
+            <TarjetaBeat
+              key={beat.nombre}
+              beat={beat}
+              sonando={estaSonando(beat)}
+              alReproducir={() => reproductor.alternar(beat)}
+              alVerPrecios={() => setBeatSeleccionado(beat)}
+            />
+          ))}
+        </ul>
       </section>
 
       <SeccionLicencias />
@@ -97,12 +84,12 @@ export default function Home() {
           beat={beatActual}
           sonando={reproductor.sonando}
           tiempo={reproductor.tiempo}
-          duracion={reproductor.duracion}
+          audioRef={audioRef}
           volumen={reproductor.volumen}
           error={reproductor.error}
           alAlternar={() => reproductor.alternar(beatActual)}
           alSaltar={reproductor.saltar}
-          alIrA={reproductor.irA}
+          alIrA={(segundos) => reproductor.irA(beatActual, segundos)}
           alCambiarVolumen={reproductor.cambiarVolumen}
           alVerPrecios={() => setBeatSeleccionado(beatActual)}
         />

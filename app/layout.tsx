@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Anton, Inter } from "next/font/google";
+import { Anton, Barlow } from "next/font/google";
 import { nombreTienda, tienda } from "@/lib/tienda";
 import "./globals.css";
 
@@ -9,7 +9,8 @@ const anton = Anton({
   variable: "--font-display",
 });
 
-const inter = Inter({
+const barlow = Barlow({
+  weight: ["500", "700"],
   subsets: ["latin"],
   variable: "--font-body",
 });
@@ -37,7 +38,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className={`${anton.variable} ${inter.variable} antialiased bg-noche text-hueso`}>
+      <body className={`${anton.variable} ${barlow.variable} antialiased bg-noche text-hueso`}>
         {children}
       </body>
     </html>

@@ -17,11 +17,11 @@ export default function Carrito({ items, total, alQuitar, alCerrar }: Props) {
     <Dialogo
       alCerrar={alCerrar}
       titulo="titulo-carrito"
-      className="my-0 ml-auto mr-0 h-dvh max-h-none w-full max-w-md border-l border-white/15"
+      className="my-0 ml-auto mr-0 h-dvh max-h-none w-full max-w-md"
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
-          <h2 id="titulo-carrito" className="font-display text-2xl uppercase">
+          <h2 id="titulo-carrito" className="text-2xl font-bold">
             Tu carrito
           </h2>
           <button onClick={alCerrar} aria-label="Cerrar carrito" className="p-1 text-hueso-suave hover:text-hueso">
@@ -43,7 +43,7 @@ export default function Carrito({ items, total, alQuitar, alCerrar }: Props) {
                     key={`${item.nombre}-${item.tipo}`}
                     className="flex items-center gap-4 border-b border-white/10 py-4"
                   >
-                    {beat && <Portada tipo={beat.portada} className="w-14 rounded-md" />}
+                    {beat && <Portada tipo={beat.portada} className="w-14" />}
                     <div className="min-w-0 flex-1">
                       <p className="font-bold">{item.nombre}</p>
                       <p className="text-sm text-hueso-suave">Licencia {item.tipo}</p>

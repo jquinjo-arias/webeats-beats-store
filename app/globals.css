@@ -8,7 +8,6 @@
   --font-display: var(--font-display);
   --font-body: var(--font-body);
   --color-noche: #131214;
-  --color-noche-fuerte: #0c0b0d;
   --color-mango: #ffb627;
   --color-hibisco: #ff3d69;
   --color-selva: #0f6e56;
@@ -20,6 +19,8 @@
 
 body {
   font-family: var(--font-body);
+  font-size: 1.0625rem;
+  font-weight: 500;
 }
 
 html {
@@ -35,56 +36,19 @@ button:not(:disabled) {
   outline-offset: 3px;
 }
 
-/* Barritas que se mueven en el beat que está sonando */
-.ecualizador span {
-  width: 3px;
-  height: 100%;
-  background: var(--color-acento);
-  transform-origin: bottom;
-  animation: ecualizador 0.9s ease-in-out infinite alternate;
+/* Lo que ya sonó. --avance lo pone components/OndaReproductor.tsx. */
+.onda-sonada {
+  clip-path: inset(0 calc(100% - var(--avance, 0%)) 0 0);
 }
 
-.ecualizador span:nth-child(2) {
-  animation-delay: -0.5s;
-}
-
-.ecualizador span:nth-child(3) {
-  animation-delay: -0.25s;
-}
-
-@keyframes ecualizador {
-  from {
-    transform: scaleY(0.25);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-/* Luz detrás de la portada. --golpe va de 0 a 1 con cada golpe del bajo. */
-.portada-viva {
-  --golpe: 0;
-}
-
-.portada-viva .luz {
-  background:
-    radial-gradient(closest-side at 62% 58%, color-mix(in oklab, var(--luz-2) 34%, transparent), transparent 78%),
-    radial-gradient(closest-side, color-mix(in oklab, var(--luz-1) 50%, transparent), transparent);
-  opacity: calc(0.42 + var(--golpe) * 0.4);
-  transform: scale(calc(0.92 + var(--golpe) * 0.1));
-}
-
-.portada-viva .portada {
-  transform: scale(calc(1 + var(--golpe) * 0.018));
+.onda:has(input:focus-visible) {
+  outline: 2px solid var(--color-acento);
+  outline-offset: 3px;
 }
 
 /* Respeta a quien pidió menos movimiento en su sistema */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .ecualizador span {
-    animation: none;
   }
 }

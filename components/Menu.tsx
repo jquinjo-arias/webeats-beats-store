@@ -9,17 +9,17 @@ type Props = {
 
 export default function Menu({ cantidad, carritoAbierto, alTocarCarrito }: Props) {
   return (
-    <nav className="sticky top-0 z-40 border-b border-white/10 bg-noche">
-      <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-10">
-      <a href="#inicio" className="font-display text-2xl uppercase tracking-wide">
+    <nav className="sticky top-0 z-40 bg-noche">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
+      <a href="#inicio" className="font-display text-xl sm:text-2xl">
         {tienda.nombre}
         <span className="text-acento">{tienda.apellido}</span>
       </a>
-      <div className="flex items-center gap-5 text-sm text-hueso-suave sm:gap-7">
-        <a href="#catalogo" className="py-2 hover:text-hueso">
+      <div className="flex items-center gap-3 text-[0.9375rem] text-hueso sm:gap-7 sm:text-[1.0625rem]">
+        <a href="#catalogo" className="hidden min-[360px]:block py-2 underline-offset-4 hover:underline">
           Catálogo
         </a>
-        <a href="#licencias" className="py-2 hover:text-hueso">
+        <a href="#licencias" className="py-2 underline-offset-4 hover:underline">
           Licencias
         </a>
         <button

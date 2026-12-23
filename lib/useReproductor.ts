@@ -8,7 +8,6 @@ export function useReproductor() {
   const [beatActual, setBeatActual] = useState<Beat | null>(null);
   const [sonando, setSonando] = useState(false);
   const [tiempo, setTiempo] = useState(0);
-  const [duracion, setDuracion] = useState(0);
   const [volumen, setVolumen] = useState(1);
   const [error, setError] = useState<string | null>(null);
 
@@ -28,7 +27,6 @@ export function useReproductor() {
       audio.src = beat.audio;
       setBeatActual(beat);
       setTiempo(0);
-      setDuracion(0);
     }
     try {
       await audio.play();
@@ -43,12 +41,16 @@ export function useReproductor() {
 
   // paso = 1 va al siguiente y paso = -1 al anterior, dando la vuelta a la lista.
   function saltar(paso: 1 | -1) {
-    const actual = beats.findIndex((b) => b.nombre === beatActual?.nombre);
+    const actual = beats.findIndex((b) => b.nombre === (beatActual ?? beats[0]).nombre);
     alternar(beats[(actual + paso + beats.length) % beats.length]);
   }
 
-  function irA(segundos: number) {
-    if (audioRef.current) audioRef.current.currentTime = segundos;
+  // Mueve un beat a otro punto. Si no era el que estaba puesto, lo reproduce.
+  function irA(beat: Beat, segundos: number) {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.getAttribute("src") !== beat.audio) alternar(beat);
+    audio.currentTime = segundos;
     setTiempo(segundos);
   }
 
@@ -62,13 +64,12 @@ export function useReproductor() {
   const eventosAudio = {
     onPlay: () => setSonando(true),
     onPause: () => setSonando(false),
-    onEnded: () => irA(0),
+    onEnded: () => {
+      if (audioRef.current) audioRef.current.currentTime = 0;
+      setTiempo(0);
+    },
     onTimeUpdate: (e: React.SyntheticEvent<HTMLAudioElement>) =>
       setTiempo(e.currentTarget.currentTime),
-    onDurationChange: (e: React.SyntheticEvent<HTMLAudioElement>) => {
-      const total = e.currentTarget.duration;
-      setDuracion(Number.isFinite(total) ? total : 0);
-    },
   };
 
   return {
@@ -77,7 +78,6 @@ export function useReproductor() {
     beatActual,
     sonando,
     tiempo,
-    duracion,
     volumen,
     error,
     alternar,
