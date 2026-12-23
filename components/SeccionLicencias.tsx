@@ -1,10 +1,11 @@
 import { LICENCIAS, type Beat } from "@/lib/beats";
+import { textoCombo } from "@/lib/descuentos";
 import { formatoPrecio } from "@/lib/tienda";
 
 // Los colores de las portadas, uno por licencia.
 const colores = ["bg-hibisco text-noche", "bg-mango text-noche", "bg-selva text-hueso"];
 
-export default function SeccionLicencias({ beats }: { beats: Beat[] }) {
+export default function SeccionLicencias({ beats, combo }: { beats: Beat[]; combo: number }) {
   // De cada licencia, el precio más bajo entre los beats que la ofrecen.
   const licencias = LICENCIAS.flatMap(({ tipo, detalle }) => {
     const precios = beats.flatMap((beat) => beat.licencias.filter((l) => l.tipo === tipo).map((l) => l.precio));
@@ -30,6 +31,7 @@ export default function SeccionLicencias({ beats }: { beats: Beat[] }) {
         ))}
       </div>
       <p className="mt-4 text-hueso-suave xl:mt-3">El precio más bajo de cada una, en pesos colombianos.</p>
+      {combo >= 2 && <p className="mt-1 font-bold text-acento">{textoCombo(combo)} en licencias MP3 y WAV.</p>}
     </section>
   );
 }

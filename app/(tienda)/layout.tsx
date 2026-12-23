@@ -8,9 +8,9 @@ export const revalidate = 300;
 // Las páginas de la tienda se guardan ya hechas y se rehacen cuando algo
 // cambia en el panel (ver "actualizarTienda" en app/panel/acciones.ts).
 export default async function LayoutTienda({ children }: LayoutProps<"/">) {
-  const [beats, { whatsapp }] = await Promise.all([leerBeats(), leerAjustes()]);
+  const [beats, { whatsapp, combo }] = await Promise.all([leerBeats(), leerAjustes()]);
   return (
-    <Tienda beats={beats} whatsapp={whatsapp}>
+    <Tienda beats={beats} whatsapp={whatsapp} combo={Number(combo)}>
       {children}
     </Tienda>
   );

@@ -1,23 +1,27 @@
-import { enlaceWhatsApp, formatoPrecio } from "@/lib/tienda";
+import { useState } from "react";
+import { calcular, textoCombo } from "@/lib/descuentos";
+import { formatoPrecio } from "@/lib/tienda";
 import type { ItemCarrito } from "@/lib/useCarrito";
+import CuentasPedido from "./CuentasPedido";
+import DatosPedido from "./DatosPedido";
 import Dialogo from "./Dialogo";
 import { IconoCarrito, IconoCerrar } from "./Iconos";
 import Portada from "./Portada";
 
 type Props = {
   items: ItemCarrito[];
-  total: number;
-  whatsapp: string; // vacío mientras no se ponga en el panel
+  combo: number;
+  sePuedePedir: boolean; // falso mientras no haya un WhatsApp en el panel
   alQuitar: (id: string, tipo: string) => void;
+  alVaciar: () => void;
   alCerrar: () => void;
 };
 
-function mensajePedido(items: ItemCarrito[], total: number) {
-  const lineas = items.map((item) => `- ${item.nombre}, licencia ${item.tipo}: ${formatoPrecio(item.precio)}`);
-  return ["Hola, quiero comprar:", ...lineas, `Total: ${formatoPrecio(total)} COP`].join("\n");
-}
+export default function Carrito({ items, combo, sePuedePedir, alQuitar, alVaciar, alCerrar }: Props) {
+  const [pidiendo, setPidiendo] = useState(false);
+  const conCombo = items.filter(({ tipo }) => tipo !== "Exclusiva").length;
+  const faltan = combo >= 2 ? combo - (conCombo % combo) : 0;
 
-export default function Carrito({ items, total, whatsapp, alQuitar, alCerrar }: Props) {
   return (
     <Dialogo
       alCerrar={alCerrar}
@@ -27,7 +31,7 @@ export default function Carrito({ items, total, whatsapp, alQuitar, alCerrar }: 
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between px-6 py-5">
           <h2 id="titulo-carrito" className="text-2xl font-bold">
-            Tu carrito
+            {pidiendo ? "Tus datos" : "Tu carrito"}
           </h2>
           <button onClick={alCerrar} aria-label="Cerrar carrito" className="p-1 text-hueso-suave hover:text-hueso">
             <IconoCerrar />
@@ -42,6 +46,16 @@ export default function Carrito({ items, total, whatsapp, alQuitar, alCerrar }: 
               Seguir escuchando
             </button>
           </div>
+        ) : pidiendo ? (
+          <DatosPedido
+            items={items}
+            combo={combo}
+            alVolver={() => setPidiendo(false)}
+            alTerminar={() => {
+              alCerrar();
+              alVaciar();
+            }}
+          />
         ) : (
           <>
             <ul className="flex-1 overflow-y-auto px-6">
@@ -67,22 +81,16 @@ export default function Carrito({ items, total, whatsapp, alQuitar, alCerrar }: 
               ))}
             </ul>
             <div className="px-6 py-5">
-              <div className="flex items-baseline justify-between">
-                <span className="text-hueso-suave">Total en pesos colombianos</span>
-                <span className="text-2xl font-bold tabular-nums">{formatoPrecio(total)}</span>
-              </div>
-              {/* Aquí irá también el botón de pagar cuando conectemos los pagos. */}
-              {whatsapp ? (
-                <a
-                  href={enlaceWhatsApp(whatsapp, mensajePedido(items, total))}
-                  target="_blank"
-                  rel="noopener"
-                  className="boton boton-acento mt-4 block py-3"
-                >
-                  Pedir por WhatsApp
-                </a>
+              {combo >= 2 && faltan === 1 && conCombo > 0 && (
+                <p className="mb-3 text-acento">{textoCombo(combo)}: agrega una licencia más y la más barata sale gratis.</p>
+              )}
+              <CuentasPedido {...calcular(items, combo, null)} />
+              {sePuedePedir ? (
+                <button onClick={() => setPidiendo(true)} className="boton boton-acento mt-4 w-full py-3">
+                  Continuar
+                </button>
               ) : (
-                <p className="mt-3 text-sm text-hueso-suave">El pago en línea estará disponible pronto.</p>
+                <p className="mt-3 text-sm text-hueso-suave">Los pedidos estarán disponibles pronto.</p>
               )}
             </div>
           </>

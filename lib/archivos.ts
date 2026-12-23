@@ -84,6 +84,15 @@ export async function entregar(ruta: string, peticion: Request, extra: Record<st
   });
 }
 
+// Entrega un archivo privado con un nombre que se entienda. Quien la use ya
+// revisó que la persona puede tenerlo.
+export function descargar(peticion: Request, ruta: string, nombre: string) {
+  return entregar(ruta, peticion, {
+    "content-disposition": `attachment; filename="${nombre}"`,
+    "cache-control": "private, no-store",
+  });
+}
+
 export async function leerPortada(direccion: string) {
   const archivo = await almacen().get(direccion.replace("/archivos/", ""));
   return archivo?.arrayBuffer();

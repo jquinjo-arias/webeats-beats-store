@@ -5,9 +5,9 @@ import { useOptimistic, useTransition } from "react";
 import { cambiarPublicado } from "@/app/panel/acciones";
 import Portada from "../Portada";
 
-type Props = { id: string; nombre: string; portada: string; detalle: string; publicado: boolean; falta: string };
+type Props = { id: string; nombre: string; portada: string; detalle: string; publicado: boolean; vendido: boolean; falta: string };
 
-export default function FilaPanel({ id, nombre, portada, detalle, publicado, falta }: Props) {
+export default function FilaPanel({ id, nombre, portada, detalle, publicado, vendido, falta }: Props) {
   // Cambia al tocar, sin esperar al servidor. Si falla, vuelve a como estaba.
   const [visible, setVisible] = useOptimistic(publicado);
   const [, empezar] = useTransition();
@@ -31,10 +31,10 @@ export default function FilaPanel({ id, nombre, portada, detalle, publicado, fal
         <p className="text-[0.9375rem] text-hueso-suave">{detalle}</p>
         {falta && <p className="text-[0.9375rem] text-acento">Falta subir {falta}</p>}
       </div>
-      <label className="flex cursor-pointer items-center gap-2.5 py-2">
+      {vendido ? <span className="shrink-0 text-[0.9375rem] text-hueso-suave">Exclusiva vendida</span> : <label className="flex cursor-pointer items-center gap-2.5 py-2">
         <span className="hidden text-[0.9375rem] text-hueso-suave sm:inline">{visible ? "En la tienda" : "Oculto"}</span>
         <input type="checkbox" role="switch" checked={visible} onChange={cambiar} aria-label={`Mostrar ${nombre} en la tienda`} className="interruptor" />
-      </label>
+      </label>}
     </li>
   );
 }

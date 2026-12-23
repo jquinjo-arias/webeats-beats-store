@@ -1,4 +1,4 @@
-import BotonQuitar from "@/components/panel/BotonQuitar";
+import BotonConfirmar from "@/components/panel/BotonConfirmar";
 import Invitar from "@/components/panel/Invitar";
 import { exigirSesion, leerPersonas } from "@/lib/cuentas";
 import { sacarPersona } from "../../acciones";
@@ -21,7 +21,7 @@ export default async function PaginaPersonas() {
               <p className="truncate text-hueso-suave">{email}</p>
             </div>
             {id !== user.id && (
-              <BotonQuitar
+              <BotonConfirmar
                 texto="Quitar"
                 titulo={`¿Quitar a ${name}?`}
                 explicacion="Ya no podrá entrar al panel. Los beats que haya subido se quedan."

@@ -6,11 +6,15 @@ import { tienda } from "@/lib/tienda";
 
 const enlaces = [
   ["/panel", "Beats"],
+  ["/panel/pedidos", "Pedidos"],
+  ["/panel/ofertas", "Ofertas"],
+  ["/panel/contactos", "Contactos"],
+  ["/panel/estadisticas", "Estadísticas"],
   ["/panel/ajustes", "Ajustes"],
   ["/panel/personas", "Personas"],
 ];
 
-export default function MenuPanel({ nombre }: { nombre: string }) {
+export default function MenuPanel({ nombre, pendientes }: { nombre: string; pendientes: number }) {
   const ruta = usePathname();
   const router = useRouter();
 
@@ -27,12 +31,12 @@ export default function MenuPanel({ nombre }: { nombre: string }) {
           {tienda.nombre}
           <span className="text-acento">{tienda.apellido}</span>
         </Link>
-        <button onClick={salir} title={nombre} className="py-1 text-hueso-suave hover:text-hueso sm:order-last">
+        <button onClick={salir} title={nombre} className="py-1 text-hueso-suave hover:text-hueso">
           Salir
         </button>
-        <nav aria-label="Panel" className="-mx-3 flex w-full sm:mx-0 sm:w-auto sm:flex-1">
+        <nav aria-label="Panel" className="-mx-3 flex w-full flex-wrap">
           {enlaces.map(([destino, texto]) => {
-            const aqui = destino === "/panel" ? ruta === "/panel" || ruta.startsWith("/panel/beats") : ruta === destino;
+            const aqui = destino === "/panel" ? ruta === "/panel" || ruta.startsWith("/panel/beats") : ruta.startsWith(destino);
             return (
               <Link
                 key={destino}
@@ -41,6 +45,12 @@ export default function MenuPanel({ nombre }: { nombre: string }) {
                 className={`rounded-lg px-3 py-1.5 font-bold ${aqui ? "bg-tarjeta-clara text-hueso" : "text-hueso-suave hover:text-hueso"}`}
               >
                 {texto}
+                {destino === "/panel/pedidos" && pendientes > 0 && (
+                  <span className="ml-1.5 rounded-full bg-acento px-2 py-0.5 text-sm text-noche">
+                    {pendientes}
+                    <span className="sr-only"> pendientes</span>
+                  </span>
+                )}
               </Link>
             );
           })}

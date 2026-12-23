@@ -1,4 +1,4 @@
-import { entregar } from "@/lib/archivos";
+import { descargar } from "@/lib/archivos";
 import { exigirSesion } from "@/lib/cuentas";
 import { leerUno } from "@/lib/panel";
 
@@ -9,8 +9,5 @@ export async function GET(peticion: Request, { params }: RouteContext<"/panel/ar
   const beat = await leerUno(id);
   const ruta = tipo === "mp3" ? beat?.archivo_mp3 : tipo === "wav" ? beat?.archivo_wav : null;
   if (!beat || !ruta) return new Response("Ese archivo no existe.", { status: 404 });
-  return entregar(ruta, peticion, {
-    "content-disposition": `attachment; filename="${beat.id}.${tipo}"`,
-    "cache-control": "private, no-store",
-  });
+  return descargar(peticion, ruta, `${beat.id}.${tipo}`);
 }

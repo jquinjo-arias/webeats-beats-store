@@ -2,6 +2,7 @@
 
 import { rutaDe, type Beat } from "@/lib/beats";
 import { formatoTiempo } from "@/lib/tienda";
+import BeatGratis from "./BeatGratis";
 import BotonCompartir from "./BotonCompartir";
 import BotonFavorito from "./BotonFavorito";
 import FilaBeat from "./FilaBeat";
@@ -68,6 +69,7 @@ export default function FichaBeat({ beat }: { beat: Beat }) {
                 Ver carrito
               </button>
             )}
+            {beat.gratis && <BeatGratis beat={beat} />}
             <BotonCompartir titulo={beat.nombre} ruta={rutaDe(beat)} />
             <BotonFavorito beat={beat} />
           </div>

@@ -10,6 +10,8 @@ export function useReproductor() {
   const [tiempo, setTiempo] = useState(0);
   const [volumen, setVolumen] = useState(1);
   const [cola, setCola] = useState<Beat[]>([]); // en qué orden saltar
+  const oido = useRef({ id: "", segundos: 0, ultimo: 0 }); // cuánto se ha oído del beat puesto
+  const contados = useRef(new Set<string>());
   const [error, setError] = useState<string | null>(null);
 
   // Reproduce un beat, o lo pausa si ya está sonando. "lista" son los beats
@@ -62,6 +64,20 @@ export function useReproductor() {
     setVolumen(nuevo);
   }
 
+  // Avisa al servidor cuando alguien oye 10 segundos de un beat, una vez por
+  // visita. Los saltos no cuentan: solo suma lo que de verdad sonó.
+  function contarEscucha(segundo: number) {
+    if (!beatActual) return;
+    const { id } = beatActual;
+    if (oido.current.id !== id) oido.current = { id, segundos: 0, ultimo: segundo };
+    const paso = segundo - oido.current.ultimo;
+    oido.current.ultimo = segundo;
+    if (paso > 0 && paso < 2) oido.current.segundos += paso;
+    if (oido.current.segundos < 10 || contados.current.has(id)) return;
+    contados.current.add(id);
+    navigator.sendBeacon("/api/escucha", id);
+  }
+
   // Escuchamos al propio <audio> para que la página siempre diga la verdad,
   // aunque se pause desde los audífonos o el teclado.
   const eventosAudio = {
@@ -71,8 +87,10 @@ export function useReproductor() {
       if (audioRef.current) audioRef.current.currentTime = 0;
       setTiempo(0);
     },
-    onTimeUpdate: (e: React.SyntheticEvent<HTMLAudioElement>) =>
-      setTiempo(e.currentTarget.currentTime),
+    onTimeUpdate: (e: React.SyntheticEvent<HTMLAudioElement>) => {
+      setTiempo(e.currentTarget.currentTime);
+      contarEscucha(e.currentTarget.currentTime);
+    },
   };
 
   return {

@@ -20,3 +20,6 @@ export function formatoTiempo(segundos: number) {
 export function enlaceWhatsApp(numero: string, mensaje: string) {
   return `https://wa.me/${numero}?text=${encodeURIComponent(mensaje)}`;
 }
+
+export const formatoFecha = (cuando: Date) =>
+  cuando.toLocaleDateString("es-CO", { timeZone: "America/Bogota", day: "numeric", month: "short", year: "numeric" });

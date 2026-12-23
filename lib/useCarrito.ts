@@ -42,7 +42,5 @@ export function useCarrito(beats: Beat[]) {
     guardar(items.filter((i) => i.id !== id || i.tipo !== tipo));
   }
 
-  const total = items.reduce((suma, item) => suma + item.precio, 0);
-
-  return { items, total, contiene, agregar, quitar };
+  return { items, contiene, agregar, quitar, vaciar: () => guardar([]) };
 }

@@ -46,6 +46,58 @@ try {
     );
     create table if not exists ajustes (clave text primary key, valor text not null);
     create table if not exists invitaciones (huella text primary key, vence timestamptz not null);
+
+    -- gratis: el MP3 se regala a cambio del correo. vendido: se vendió la exclusiva.
+    alter table beats add column if not exists gratis boolean not null default false;
+    alter table beats add column if not exists vendido boolean not null default false;
+
+    -- codigo es la llave del comprador: quien tiene el enlace ve el pedido.
+    create table if not exists pedidos (
+      numero integer generated always as identity (start with 1001) primary key,
+      codigo text not null unique,
+      nombre text not null,
+      correo text not null,
+      estado text not null default 'pendiente' check (estado in ('pendiente', 'pagado', 'anulado')),
+      subtotal integer not null,
+      descuento integer not null default 0,
+      motivo text, -- por qué hubo descuento
+      cupon text,
+      total integer not null,
+      creado timestamptz not null default now(),
+      pagado timestamptz
+    );
+    create index if not exists pedidos_estado on pedidos (estado, numero desc);
+
+    -- Copia lo que se vendió: el beat puede cambiar o borrarse después.
+    create table if not exists pedido_items (
+      id integer generated always as identity primary key,
+      pedido integer not null references pedidos (numero) on delete cascade,
+      beat text not null,
+      nombre text not null,
+      portada text not null,
+      licencia text not null,
+      precio integer not null,
+      archivo_mp3 text,
+      archivo_wav text,
+      contrato jsonb,
+      descargas integer not null default 0
+    );
+    create index if not exists pedido_items_pedido on pedido_items (pedido);
+    create index if not exists pedido_items_beat on pedido_items (beat);
+
+    create table if not exists cupones (
+      codigo text primary key,
+      porcentaje integer not null check (porcentaje between 1 and 90),
+      vence date,
+      maximo integer,
+      activo boolean not null default true,
+      creado timestamptz not null default now()
+    );
+    -- Quienes dejaron su correo por un beat gratis.
+    create table if not exists contactos (correo text primary key, beat text not null, creado timestamptz not null default now());
+    create table if not exists escuchas (beat text not null, dia date not null, cuantas integer not null, primary key (beat, dia));
+    -- Cuenta los intentos recientes, para frenar abusos.
+    create table if not exists frenos (clave text primary key, cuenta integer not null, vence timestamptz not null);
   `);
   // La primera vez entran los beats de ejemplo. Se borran desde el panel.
   if (rows[0].nueva) {

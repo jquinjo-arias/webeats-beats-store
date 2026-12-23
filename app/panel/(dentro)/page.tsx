@@ -18,14 +18,14 @@ export default async function PaginaPanel() {
         <p className="text-lg text-hueso-suave">Todavía no hay beats. Sube el primero.</p>
       ) : (
         <ul>
-          {beats.map(({ id, nombre, portada, genero, bpm, publicado, archivo_mp3, archivo_wav, precio_mp3, precio_wav, precio_exclusiva }) => {
+          {beats.map(({ id, nombre, portada, genero, bpm, publicado, archivo_mp3, archivo_wav, precio_mp3, precio_wav, precio_exclusiva, vendido }) => {
             // El WAV hace falta para vender WAV o la exclusiva.
             const falta = [
               precio_mp3 !== null && !archivo_mp3 && "el MP3 completo",
               (precio_wav !== null || precio_exclusiva !== null) && !archivo_wav && "el WAV",
             ].filter((parte) => parte !== false);
             return (
-              <FilaPanel key={id} id={id} nombre={nombre} portada={portada} publicado={publicado} detalle={`${genero}, ${bpm} BPM`} falta={falta.join(" y ")} />
+              <FilaPanel key={id} id={id} nombre={nombre} portada={portada} publicado={publicado} vendido={vendido} detalle={`${genero}, ${bpm} BPM`} falta={falta.join(" y ")} />
             );
           })}
         </ul>

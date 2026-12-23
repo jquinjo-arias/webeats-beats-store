@@ -11,7 +11,7 @@ import { subirArchivo } from "@/lib/subir";
 import { formatoTiempo } from "@/lib/tienda";
 import { TIPOS, type TipoArchivo } from "@/lib/tiposArchivo";
 import Portada from "../Portada";
-import BotonQuitar from "./BotonQuitar";
+import BotonConfirmar from "./BotonConfirmar";
 import Campo from "./Campo";
 import CampoPrecio from "./CampoPrecio";
 
@@ -111,6 +111,7 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
         precio_wav: precio("precio_wav"),
         precio_exclusiva: precio("precio_exclusiva"),
         publicado: datos.get("publicado") === "on",
+        gratis: datos.get("gratis") === "on",
       });
       if (fallo) throw new Aviso(fallo);
     } catch (e) {
@@ -124,7 +125,7 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
       <div className="mb-7 flex items-center justify-between gap-4">
         <h1 className="font-display text-3xl">{beat ? beat.nombre : "Subir beat"}</h1>
         {beat && (
-          <BotonQuitar
+          <BotonConfirmar
             texto="Borrar"
             titulo={`¿Borrar ${beat.nombre}?`}
             explicacion="Se borran también sus archivos y no se pueden recuperar. Si solo quieres sacarlo de la tienda, ocúltalo."
@@ -234,8 +235,15 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
         </fieldset>
 
         <label className="flex cursor-pointer items-center gap-3">
-          <input type="checkbox" role="switch" name="publicado" defaultChecked={beat?.publicado ?? true} className="interruptor" />
-          <span className="font-bold">Mostrar en la tienda</span>
+          <input type="checkbox" role="switch" name="publicado" defaultChecked={beat?.publicado ?? true} disabled={beat?.vendido} className="interruptor" />
+          <span className="font-bold">{beat?.vendido ? "La exclusiva se vendió, así que no se muestra" : "Mostrar en la tienda"}</span>
+        </label>
+        <label className="flex cursor-pointer items-center gap-3">
+          <input type="checkbox" role="switch" name="gratis" defaultChecked={beat?.gratis ?? false} className="interruptor" />
+          <span>
+            <span className="block font-bold">Regalar el MP3 completo a cambio del correo</span>
+            <span className="block text-[0.9375rem] text-hueso-suave">Cualquiera podrá descargarlo sin marca de voz. Los correos quedan en Contactos.</span>
+          </span>
         </label>
       </fieldset>
 
