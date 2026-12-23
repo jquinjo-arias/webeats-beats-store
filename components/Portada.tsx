@@ -56,11 +56,11 @@ function Bocina() {
   );
 }
 
-// Colores de la luz que rodea a cada portada en el inicio.
-export const coloresPortada: Record<TipoPortada, [string, string]> = {
-  luna: ["var(--color-hibisco)", "var(--color-mango)"],
-  tambor: ["var(--color-selva)", "var(--color-mango)"],
-  bocina: ["var(--color-mango)", "var(--color-hibisco)"],
+// Colores del cartel de la entrada para cada portada: [papel, segunda tinta].
+export const tintasCartel: Record<TipoPortada, [string, string]> = {
+  luna: ["var(--color-mango)", "var(--color-hibisco)"],
+  tambor: ["var(--color-hibisco)", "var(--color-mango)"],
+  bocina: ["var(--color-hueso)", "var(--color-hibisco)"],
 };
 
 const dibujos = { luna: Luna, tambor: Tambor, bocina: Bocina };

@@ -1,8 +1,9 @@
 import type { RefObject } from "react";
-import { precioDesde, type Beat } from "@/lib/beats";
-import { formatoPrecio, tienda } from "@/lib/tienda";
+import { beats, precioDesde, type Beat } from "@/lib/beats";
+import { formatoPrecio } from "@/lib/tienda";
+import { useGolpe } from "@/lib/useGolpe";
 import { IconoPausa, IconoPlay } from "./Iconos";
-import PortadaViva from "./PortadaViva";
+import Portada, { tintasCartel } from "./Portada";
 
 type Props = {
   beat: Beat;
@@ -12,42 +13,54 @@ type Props = {
   alVerPrecios: () => void;
 };
 
-export default function Destacado({ beat, sonando, audioRef, alReproducir, alVerPrecios }: Props) {
-  return (
-    <section className="isolate overflow-hidden">
-      <div className="mx-auto grid max-w-6xl items-center gap-10 px-5 py-10 sm:px-10 md:grid-cols-[1.3fr_1fr] md:py-16">
-        <div>
-          <h1 className="font-display text-5xl uppercase leading-none sm:text-6xl lg:text-7xl">
-            El ritmo que <br />
-            <span className="text-acento">te mueve</span> primero.
-          </h1>
-          <p className="mt-5 text-lg text-hueso-suave">{tienda.descripcion}.</p>
-          <div className="mt-8 flex flex-wrap gap-3">
-            <button
-              onClick={alReproducir}
-              className="flex items-center gap-2 rounded-lg bg-acento px-6 py-3 font-bold text-noche hover:brightness-110"
-            >
-              {sonando ? <IconoPausa /> : <IconoPlay />}
-              {sonando ? "Pausar" : "Escuchar"} {beat.nombre}
-            </button>
-            <button
-              onClick={alVerPrecios}
-              className="rounded-lg border border-white/25 px-6 py-3 font-bold hover:border-hueso"
-            >
-              Desde {formatoPrecio(precioDesde(beat))}
-            </button>
-          </div>
-        </div>
+const generos = [...new Set(beats.map((beat) => beat.genero))];
 
-        <figure className="w-full max-w-sm md:justify-self-end">
-          <PortadaViva beat={beat} audioRef={audioRef} sonando={sonando} />
-          <figcaption className="mt-4 flex items-baseline justify-between gap-4">
-            <span className="font-display text-2xl uppercase">{beat.nombre}</span>
-            <span className="text-sm text-hueso-suave">
+// El cartel de la entrada. Cambia de papel y de tinta según el beat.
+export default function Destacado({ beat, sonando, audioRef, alReproducir, alVerPrecios }: Props) {
+  const ref = useGolpe(audioRef, beat.audio, sonando);
+  const [papel, tinta] = tintasCartel[beat.portada];
+
+  return (
+    <section
+      ref={ref}
+      className="cartel overflow-hidden text-noche"
+      style={{ "--papel": papel, "--tinta": tinta } as React.CSSProperties}
+    >
+      <div className="cartel-hoja px-4 pb-8 pt-5 sm:px-8 md:pb-10">
+        <h1 className="cartel-titulo font-display uppercase">
+          <span className="linea-1" data-texto="El ritmo que">El ritmo que</span>{" "}
+          <span className="linea-2" data-texto="te mueve">te mueve</span>{" "}
+          <span className="linea-3" data-texto="primero.">primero.</span>
+        </h1>
+
+        <ul className="cartel-generos text-xl font-bold uppercase leading-tight">
+          {generos.map((genero) => (
+            <li key={genero}>{genero}</li>
+          ))}
+        </ul>
+
+        <button
+          onClick={alReproducir}
+          className="cartel-boton flex items-center gap-4 bg-noche px-5 py-4 text-left text-hueso hover:bg-selva"
+        >
+          {sonando ? <IconoPausa className="h-9 w-9 shrink-0" /> : <IconoPlay className="h-9 w-9 shrink-0" />}
+          <span>
+            <span className="block font-display text-2xl uppercase leading-tight lg:text-3xl">
+              {sonando ? "Pausar" : "Escuchar"} {beat.nombre}
+            </span>
+            <span className="block text-lg">
               {beat.genero}, {beat.bpm} BPM
             </span>
-          </figcaption>
-        </figure>
+          </span>
+        </button>
+
+        <div className="cartel-portada relative">
+          <Portada tipo={beat.portada} className="w-full border-[6px] border-noche" />
+          <button onClick={alVerPrecios} className="sello absolute flex flex-col items-center justify-center text-hueso">
+            <span className="text-base font-bold leading-none">Desde</span>
+            <span className="font-display text-3xl leading-tight">{formatoPrecio(precioDesde(beat))}</span>
+          </button>
+        </div>
       </div>
     </section>
   );

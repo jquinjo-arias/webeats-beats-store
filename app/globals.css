@@ -8,12 +8,9 @@
   --font-display: var(--font-display);
   --font-body: var(--font-body);
   --color-noche: #131214;
-  --color-noche-fuerte: #0c0b0d;
   --color-mango: #ffb627;
   --color-hibisco: #ff3d69;
   --color-selva: #0f6e56;
-  --color-tarjeta: #1d1b1f;
-  --color-tarjeta-clara: #2a272d;
   --color-hueso: #f5f2ee;
   --color-hueso-suave: #aaa5ad;
 }
@@ -30,61 +27,171 @@ button:not(:disabled) {
   cursor: pointer;
 }
 
+/* Doble borde para que se vea sobre cualquier color del cartel */
 :focus-visible {
-  outline: 2px solid var(--color-acento);
-  outline-offset: 3px;
+  outline: 3px solid var(--color-noche);
+  box-shadow: 0 0 0 6px var(--color-hueso);
 }
 
-/* Barritas que se mueven en el beat que está sonando */
-.ecualizador span {
-  width: 3px;
-  height: 100%;
-  background: var(--color-acento);
-  transform-origin: bottom;
-  animation: ecualizador 0.9s ease-in-out infinite alternate;
-}
+/* ---------- Cartel de la entrada ---------- */
 
-.ecualizador span:nth-child(2) {
-  animation-delay: -0.5s;
-}
-
-.ecualizador span:nth-child(3) {
-  animation-delay: -0.25s;
-}
-
-@keyframes ecualizador {
-  from {
-    transform: scaleY(0.25);
-  }
-  to {
-    transform: scaleY(1);
-  }
-}
-
-/* Luz detrás de la portada. --golpe va de 0 a 1 con cada golpe del bajo. */
-.portada-viva {
+/* --golpe va de 0 a 1 con cada golpe del bajo (lo pone lib/useGolpe.ts). */
+.cartel {
   --golpe: 0;
+  position: relative;
+  isolation: isolate;
+  background: var(--papel);
 }
 
-.portada-viva .luz {
-  background:
-    radial-gradient(closest-side at 62% 58%, color-mix(in oklab, var(--luz-2) 34%, transparent), transparent 78%),
-    radial-gradient(closest-side, color-mix(in oklab, var(--luz-1) 50%, transparent), transparent);
-  opacity: calc(0.42 + var(--golpe) * 0.4);
-  transform: scale(calc(0.92 + var(--golpe) * 0.1));
+/* Trama de puntos, como la de los carteles impresos */
+.cartel::before {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  z-index: -1;
+  height: 320px;
+  background: var(--tinta);
+  mask: url("/trama.svg") bottom left / 20px 320px repeat-x;
 }
 
-.portada-viva .portada {
-  transform: scale(calc(1 + var(--golpe) * 0.018));
+.cartel-hoja {
+  display: grid;
+  gap: 1.25rem;
+}
+
+/* Las letras se miden con el ancho del título (cqw), así llenan la hoja. */
+.cartel-titulo {
+  container-type: inline-size;
+  line-height: 0.98;
+}
+
+.cartel-titulo span {
+  position: relative;
+  display: block;
+  width: max-content;
+}
+
+.linea-1 { font-size: 19.4cqw; }
+.linea-2 { font-size: 28cqw; }
+.linea-3 { font-size: 28cqw; }
+
+/* La segunda tinta, corrida como en una mala impresión. El bajo la separa más. */
+.cartel-titulo span::before {
+  content: attr(data-texto) / "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  color: var(--tinta);
+  transform: translate(calc(0.02em + var(--golpe) * 0.05em), calc(0.015em + var(--golpe) * 0.03em));
+}
+
+.cartel-generos {
+  display: none;
+}
+
+.cartel-portada {
+  width: 100%;
+  max-width: 26rem;
+}
+
+.sello {
+  right: -0.5rem;
+  bottom: -1.25rem;
+  width: 8.5rem;
+  height: 8.5rem;
+  background: var(--color-noche);
+  clip-path: polygon(50.0% 0.0%, 57.1% 9.6%, 67.1% 3.0%, 70.5% 14.5%, 82.1% 11.7%, 81.4% 23.6%, 93.3% 25.0%, 88.5% 36.0%, 99.2% 41.3%, 91.0% 50.0%, 99.2% 58.7%, 88.5% 64.0%, 93.3% 75.0%, 81.4% 76.4%, 82.1% 88.3%, 70.5% 85.5%, 67.1% 97.0%, 57.1% 90.4%, 50.0% 100.0%, 42.9% 90.4%, 32.9% 97.0%, 29.5% 85.5%, 17.9% 88.3%, 18.6% 76.4%, 6.7% 75.0%, 11.5% 64.0%, 0.8% 58.7%, 9.0% 50.0%, 0.8% 41.3%, 11.5% 36.0%, 6.7% 25.0%, 18.6% 23.6%, 17.9% 11.7%, 29.5% 14.5%, 32.9% 3.0%, 42.9% 9.6%);
+  transform: rotate(calc(10deg - var(--golpe) * 8deg));
+}
+
+.sello:hover {
+  background: var(--color-selva);
+}
+
+/* El recorte taparía el borde de enfoque, así que aquí se marca con color. */
+.sello:focus-visible {
+  background: var(--color-selva);
+  text-decoration: underline;
+}
+
+@media (min-width: 768px) {
+  .cartel-hoja {
+    grid-template-columns: 1fr 22vw;
+    column-gap: 2.5rem;
+  }
+
+  .cartel-titulo {
+    grid-column: 1 / -1;
+    grid-row: 1;
+  }
+
+  .linea-1 { font-size: 10cqw; }
+  .linea-2 { font-size: 28cqw; line-height: 0.95; }
+  .linea-3 { font-size: 13cqw; }
+
+  .cartel-boton {
+    grid-column: 1;
+    grid-row: 2;
+    place-self: start;
+  }
+
+  /* La portada queda a la altura de la última línea del título. */
+  .cartel-portada {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: end;
+  }
+
+  .sello {
+    right: auto;
+    left: -4rem;
+    scale: 0.8;
+  }
+}
+
+@media (min-width: 1200px) {
+  .cartel-hoja {
+    grid-template-columns: 1fr 17vw;
+  }
+
+  .linea-3 { font-size: 15cqw; }
+
+  /* Arriba a la derecha, para que se vea sin bajar en cualquier pantalla. */
+  .cartel-boton {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    place-self: start end;
+    max-width: 47%;
+    z-index: 1;
+  }
+
+  .cartel-generos {
+    display: flex;
+    gap: 1.5rem;
+    grid-column: 1;
+    grid-row: 2;
+  }
+
+  .sello {
+    scale: 1;
+  }
+}
+
+/* ---------- Pie de página ---------- */
+
+.pie {
+  container-type: inline-size;
+}
+
+.pie-nombre {
+  font-size: 19.3cqw;
+  line-height: 1;
+  white-space: nowrap;
 }
 
 /* Respeta a quien pidió menos movimiento en su sistema */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .ecualizador span {
-    animation: none;
   }
 }

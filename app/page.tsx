@@ -28,7 +28,7 @@ export default function Home() {
 
   return (
     // El espacio de abajo evita que la barra de reproducción tape contenido.
-    <main id="inicio" className={beatActual ? "pb-36 md:pb-28" : ""}>
+    <main id="inicio" className={beatActual ? "bg-hibisco pb-32 md:pb-24" : ""}>
       <Menu
         cantidad={carrito.items.length}
         carritoAbierto={carritoAbierto}
@@ -43,28 +43,20 @@ export default function Home() {
         alVerPrecios={() => setBeatSeleccionado(beatPortada)}
       />
 
-      <section id="catalogo" className="scroll-mt-16 bg-noche-fuerte">
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:px-10">
-          <h2 className="mb-8 font-display text-3xl uppercase">Catálogo</h2>
-
-          <div className="hidden grid-cols-[2.5fr_1fr_1fr_1fr_1.3fr] gap-4 border-b border-white/10 px-3 pb-3 text-sm text-hueso-suave md:grid">
-            <span>Título</span>
-            <span>Género</span>
-            <span>BPM</span>
-            <span>Duración</span>
-          </div>
-          <ul>
-            {beats.map((beat) => (
-              <FilaBeat
-                key={beat.nombre}
-                beat={beat}
-                sonando={estaSonando(beat)}
-                alReproducir={() => reproductor.alternar(beat)}
-                alVerPrecios={() => setBeatSeleccionado(beat)}
-              />
-            ))}
-          </ul>
-        </div>
+      <section id="catalogo" className="scroll-mt-16 bg-noche px-4 py-14 sm:px-8 md:py-20">
+        <h2 className="border-b-4 border-hueso pb-4 text-2xl font-bold">Catálogo</h2>
+        <ul>
+          {beats.map((beat, puesto) => (
+            <FilaBeat
+              key={beat.nombre}
+              beat={beat}
+              puesto={puesto}
+              sonando={estaSonando(beat)}
+              alReproducir={() => reproductor.alternar(beat)}
+              alVerPrecios={() => setBeatSeleccionado(beat)}
+            />
+          ))}
+        </ul>
       </section>
 
       <SeccionLicencias />

@@ -27,7 +27,7 @@ export default function Dialogo({ titulo, alCerrar, className, children }: Props
         if (e.target === e.currentTarget) alCerrar();
       }}
       aria-labelledby={titulo}
-      className={`bg-tarjeta text-hueso backdrop:bg-black/70 ${className}`}
+      className={`bg-hueso text-noche backdrop:bg-black/70 ${className}`}
     >
       {children}
     </dialog>
