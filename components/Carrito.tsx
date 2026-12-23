@@ -1,5 +1,5 @@
 import { beats } from "@/lib/beats";
-import { formatoPrecio } from "@/lib/tienda";
+import { enlaceWhatsApp, formatoPrecio, tienda } from "@/lib/tienda";
 import type { ItemCarrito } from "@/lib/useCarrito";
 import Dialogo from "./Dialogo";
 import { IconoCerrar } from "./Iconos";
@@ -11,6 +11,11 @@ type Props = {
   alQuitar: (nombre: string, tipo: string) => void;
   alCerrar: () => void;
 };
+
+function mensajePedido(items: ItemCarrito[], total: number) {
+  const lineas = items.map((item) => `- ${item.nombre}, licencia ${item.tipo}: ${formatoPrecio(item.precio)}`);
+  return ["Hola, quiero comprar:", ...lineas, `Total: ${formatoPrecio(total)} COP`].join("\n");
+}
 
 export default function Carrito({ items, total, alQuitar, alCerrar }: Props) {
   return (
@@ -60,13 +65,24 @@ export default function Carrito({ items, total, alQuitar, alCerrar }: Props) {
                 );
               })}
             </ul>
-            <div className=" px-6 py-5">
+            <div className="px-6 py-5">
               <div className="flex items-baseline justify-between">
-                <span className="text-hueso-suave">Total</span>
+                <span className="text-hueso-suave">Total en pesos colombianos</span>
                 <span className="text-2xl font-bold tabular-nums">{formatoPrecio(total)}</span>
               </div>
-              {/* Aquí irá el botón de pagar cuando conectemos los pagos. */}
-              <p className="mt-3 text-sm text-hueso-suave">El pago en línea estará disponible pronto.</p>
+              {/* Aquí irá también el botón de pagar cuando conectemos los pagos. */}
+              {tienda.whatsapp ? (
+                <a
+                  href={enlaceWhatsApp(mensajePedido(items, total))}
+                  target="_blank"
+                  rel="noopener"
+                  className="mt-4 block rounded-md bg-acento py-3 text-center font-bold text-noche hover:brightness-110"
+                >
+                  Pedir por WhatsApp
+                </a>
+              ) : (
+                <p className="mt-3 text-sm text-hueso-suave">El pago en línea estará disponible pronto.</p>
+              )}
             </div>
           </>
         )}

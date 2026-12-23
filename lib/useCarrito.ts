@@ -1,47 +1,19 @@
 "use client";
 
-import { useMemo, useSyncExternalStore } from "react";
+import { useMemo } from "react";
 import { beats } from "./beats";
+import { crearGuardado, leerLista } from "./guardado";
 
 // En el navegador solo guardamos qué eligió el cliente. El precio siempre
 // se busca en el catálogo, así nunca queda un precio viejo en el carrito.
 type Seleccion = { nombre: string; tipo: string };
 export type ItemCarrito = Seleccion & { precio: number };
 
-const CLAVE = "carrito";
-const EVENTO = "carrito-cambio";
-
-// Copia de respaldo por si el navegador no deja usar localStorage.
-let respaldo = "[]";
-
-function leerTexto() {
-  try {
-    return localStorage.getItem(CLAVE) ?? "[]";
-  } catch {
-    return respaldo;
-  }
-}
-
-function suscribir(avisar: () => void) {
-  window.addEventListener(EVENTO, avisar); // cambios en esta pestaña
-  window.addEventListener("storage", avisar); // cambios en otras pestañas
-  return () => {
-    window.removeEventListener(EVENTO, avisar);
-    window.removeEventListener("storage", avisar);
-  };
-}
+const guardado = crearGuardado("carrito");
 
 function convertir(texto: string): ItemCarrito[] {
-  let guardado: unknown;
-  try {
-    guardado = JSON.parse(texto);
-  } catch {
-    return [];
-  }
-  if (!Array.isArray(guardado)) return [];
-
   // Si un beat o licencia ya no existe en el catálogo, se descarta.
-  return guardado.flatMap((item: Partial<Seleccion> | null) => {
+  return (leerLista(texto) as (Partial<Seleccion> | null)[]).flatMap((item) => {
     const beat = beats.find((b) => b.nombre === item?.nombre);
     const licencia = beat?.licencias.find((l) => l.tipo === item?.tipo);
     return beat && licencia
@@ -51,18 +23,11 @@ function convertir(texto: string): ItemCarrito[] {
 }
 
 function guardar(items: Seleccion[]) {
-  respaldo = JSON.stringify(items.map(({ nombre, tipo }) => ({ nombre, tipo })));
-  try {
-    localStorage.setItem(CLAVE, respaldo);
-  } catch {
-    // Sin localStorage el carrito funciona igual, pero se pierde al recargar.
-  }
-  window.dispatchEvent(new Event(EVENTO));
+  guardado.guardar(items.map(({ nombre, tipo }) => ({ nombre, tipo })));
 }
 
 export function useCarrito() {
-  // El servidor no tiene localStorage, por eso ahí el carrito empieza vacío.
-  const texto = useSyncExternalStore(suscribir, leerTexto, () => "[]");
+  const texto = guardado.useTexto();
   const items = useMemo(() => convertir(texto), [texto]);
 
   function contiene(nombre: string, tipo: string) {

@@ -1,5 +1,6 @@
 import type { RefObject } from "react";
-import { precioDesde, type Beat } from "@/lib/beats";
+import Link from "next/link";
+import { precioDesde, rutaDe, type Beat } from "@/lib/beats";
 import { ondaDe } from "@/lib/ondas";
 import { formatoPrecio, formatoTiempo } from "@/lib/tienda";
 import { IconoAnterior, IconoPausa, IconoPlay, IconoSiguiente, IconoVolumen } from "./Iconos";
@@ -31,7 +32,9 @@ export default function BarraReproduccion(props: Props) {
         <div className="flex min-w-0 items-center gap-3">
           <Portada tipo={beat.portada} className="w-12" />
           <div className="min-w-0">
-            <p className="truncate font-bold">{beat.nombre}</p>
+            <Link href={rutaDe(beat)} className="block truncate font-bold underline-offset-4 hover:underline">
+              {beat.nombre}
+            </Link>
             <p role="status" className={`text-sm ${error ? "text-acento" : "truncate text-hueso-suave"}`}>
               {error ?? `${beat.genero}, ${beat.bpm} BPM`}
             </p>

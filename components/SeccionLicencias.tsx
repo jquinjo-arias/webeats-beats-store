@@ -14,7 +14,7 @@ const colores = ["bg-hibisco text-noche", "bg-mango text-noche", "bg-selva text-
 
 export default function SeccionLicencias() {
   return (
-    <section id="licencias" className="scroll-mt-20 pb-12 xl:pb-6 xl:sticky xl:top-24">
+    <section id="licencias" className="pb-12 xl:pb-6 xl:sticky xl:top-24">
       <h2 className="font-display text-2xl sm:text-[1.75rem]">Licencias</h2>
       <div className="mt-5 grid xl:mt-3 sm:grid-cols-3 xl:grid-cols-1">
         {licencias.map((licencia, i) => (
@@ -26,11 +26,11 @@ export default function SeccionLicencias() {
               <h3 className="font-display text-2xl leading-tight md:text-[1.75rem] xl:text-2xl">{licencia.tipo}</h3>
               <p className="mt-1">{licencia.detalle}</p>
             </div>
-            <p className="shrink-0 font-bold sm:mt-10 sm:text-xl xl:mt-0 xl:text-lg">Desde {formatoPrecio(licencia.desde)}</p>
+            <p className="shrink-0 font-bold sm:mt-10 sm:text-xl xl:mt-0 xl:text-lg">{formatoPrecio(licencia.desde)}</p>
           </div>
         ))}
       </div>
-      <p className="mt-4 text-hueso-suave xl:mt-3">El precio exacto depende del beat.</p>
+      <p className="mt-4 text-hueso-suave xl:mt-3">El precio más bajo de cada una, en pesos colombianos.</p>
     </section>
   );
 }

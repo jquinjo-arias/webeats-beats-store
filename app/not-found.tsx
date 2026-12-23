@@ -4,7 +4,7 @@ import { nombreTienda } from "@/lib/tienda";
 // Se muestra cuando alguien abre un enlace que no existe.
 export default function NoEncontrada() {
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4 px-5 text-center">
+    <main className="flex min-h-[70dvh] flex-col items-center justify-center gap-4 px-5 text-center">
       <h1 className="font-display text-3xl sm:text-5xl">
         Aquí no suena nada.
       </h1>

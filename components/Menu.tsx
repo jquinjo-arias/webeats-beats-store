@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { tienda } from "@/lib/tienda";
 import { IconoCarrito } from "./Iconos";
 
@@ -11,17 +12,17 @@ export default function Menu({ cantidad, carritoAbierto, alTocarCarrito }: Props
   return (
     <nav className="sticky top-0 z-40 bg-noche">
       <div className="contenedor flex items-center justify-between gap-3 py-4">
-      <a href="#inicio" className="font-display text-lg sm:text-[1.375rem]">
+      <Link href="/" className="font-display text-lg sm:text-[1.375rem]">
         {tienda.nombre}
         <span className="text-acento">{tienda.apellido}</span>
-      </a>
+      </Link>
       <div className="flex items-center gap-3 text-[0.9375rem] text-hueso sm:gap-7 sm:text-[1.0625rem]">
-        <a href="#catalogo" className="hidden min-[360px]:block py-2 underline-offset-4 hover:underline">
+        <Link href="/#catalogo" className="hidden min-[360px]:block py-2 underline-offset-4 hover:underline">
           Catálogo
-        </a>
-        <a href="#licencias" className="py-2 underline-offset-4 hover:underline">
+        </Link>
+        <Link href="/#licencias" className="py-2 underline-offset-4 hover:underline">
           Licencias
-        </a>
+        </Link>
         <button
           onClick={alTocarCarrito}
           aria-expanded={carritoAbierto}

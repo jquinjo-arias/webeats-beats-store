@@ -25,6 +25,7 @@ body {
 
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 5rem; /* lo que mide el menú, que siempre está arriba */
 }
 
 button:not(:disabled) {

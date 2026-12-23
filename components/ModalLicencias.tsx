@@ -1,19 +1,19 @@
 import type { Beat } from "@/lib/beats";
-import { formatoPrecio } from "@/lib/tienda";
 import Dialogo from "./Dialogo";
 import { IconoCerrar } from "./Iconos";
+import ListaLicencias from "./ListaLicencias";
 import Portada from "./Portada";
+import { useTienda } from "./Tienda";
 
 type Props = {
   beat: Beat;
-  estaEnCarrito: (tipo: string) => boolean;
-  alAgregar: (tipo: string) => void;
   alVerCarrito: () => void;
   alCerrar: () => void;
 };
 
-export default function ModalLicencias({ beat, estaEnCarrito, alAgregar, alVerCarrito, alCerrar }: Props) {
-  const hayAgregadas = beat.licencias.some((l) => estaEnCarrito(l.tipo));
+export default function ModalLicencias({ beat, alVerCarrito, alCerrar }: Props) {
+  const { carrito } = useTienda();
+  const hayAgregadas = beat.licencias.some(({ tipo }) => carrito.contiene(beat.nombre, tipo));
 
   return (
     <Dialogo
@@ -25,9 +25,9 @@ export default function ModalLicencias({ beat, estaEnCarrito, alAgregar, alVerCa
         <div className="mb-5 flex items-center gap-4">
           <Portada tipo={beat.portada} className="w-16" />
           <div className="min-w-0 flex-1">
-            <h3 id="titulo-licencias" className="text-2xl font-bold leading-tight">
+            <h2 id="titulo-licencias" className="text-2xl font-bold leading-tight">
               {beat.nombre}
-            </h3>
+            </h2>
             <p className="text-hueso-suave">Elige tu licencia</p>
           </div>
           <button onClick={alCerrar} aria-label="Cerrar" className="self-start p-1 text-hueso-suave hover:text-hueso">
@@ -35,31 +35,7 @@ export default function ModalLicencias({ beat, estaEnCarrito, alAgregar, alVerCa
           </button>
         </div>
 
-        <div className="">
-          {beat.licencias.map((licencia) => {
-            const agregada = estaEnCarrito(licencia.tipo);
-            return (
-              <div
-                key={licencia.tipo}
-                className="flex items-center justify-between gap-3 py-3"
-              >
-                <div>
-                  <p className="font-bold">{licencia.tipo}</p>
-                  <p className="text-sm text-hueso-suave">{licencia.detalle}</p>
-                </div>
-                <span className="ml-auto font-bold tabular-nums">{formatoPrecio(licencia.precio)}</span>
-                <button
-                  onClick={() => alAgregar(licencia.tipo)}
-                  disabled={agregada}
-                  aria-label={agregada ? undefined : `Agregar ${licencia.tipo} por ${formatoPrecio(licencia.precio)}`}
-                  className="w-24 shrink-0 rounded-md bg-hueso py-2 font-bold text-noche enabled:hover:brightness-110 disabled:bg-selva disabled:text-hueso"
-                >
-                  {agregada ? "Agregada" : "Agregar"}
-                </button>
-              </div>
-            );
-          })}
-        </div>
+        <ListaLicencias beat={beat} />
 
         {hayAgregadas && (
           <button
