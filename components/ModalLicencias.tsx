@@ -47,13 +47,14 @@ export default function ModalLicencias({ beat, estaEnCarrito, alAgregar, alVerCa
                   <p className="font-bold">{licencia.tipo}</p>
                   <p className="text-xs text-hueso-suave">{licencia.detalle}</p>
                 </div>
+                <span className="ml-auto text-sm font-bold tabular-nums">{formatoPrecio(licencia.precio)}</span>
                 <button
                   onClick={() => alAgregar(licencia.tipo)}
                   disabled={agregada}
                   aria-label={agregada ? undefined : `Agregar ${licencia.tipo} por ${formatoPrecio(licencia.precio)}`}
-                  className="shrink-0 rounded-lg bg-hueso px-4 py-2 text-sm font-bold text-noche enabled:hover:brightness-110 disabled:bg-selva disabled:text-hueso"
+                  className="w-24 shrink-0 rounded-lg bg-hueso py-2 text-sm font-bold text-noche enabled:hover:brightness-110 disabled:bg-selva disabled:text-hueso"
                 >
-                  {agregada ? "Agregada" : formatoPrecio(licencia.precio)}
+                  {agregada ? "Agregada" : "Agregar"}
                 </button>
               </div>
             );

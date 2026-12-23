@@ -28,7 +28,7 @@ export default function Home() {
 
   return (
     // El espacio de abajo evita que la barra de reproducción tape contenido.
-    <main className={beatActual ? "pb-36 md:pb-28" : ""}>
+    <main id="inicio" className={beatActual ? "pb-36 md:pb-28" : ""}>
       <Menu
         cantidad={carrito.items.length}
         carritoAbierto={carritoAbierto}

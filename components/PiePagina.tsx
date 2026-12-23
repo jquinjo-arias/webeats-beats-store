@@ -9,10 +9,10 @@ export default function PiePagina() {
           <p className="mt-1 text-sm text-hueso-suave">{tienda.descripcion}</p>
         </div>
         <div className="flex gap-6 text-sm text-hueso-suave">
-          <a href="#catalogo" className="hover:text-hueso">
+          <a href="#catalogo" className="py-2 hover:text-hueso">
             Catálogo
           </a>
-          <a href="#licencias" className="hover:text-hueso">
+          <a href="#licencias" className="py-2 hover:text-hueso">
             Licencias
           </a>
         </div>

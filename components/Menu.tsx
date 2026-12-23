@@ -11,15 +11,15 @@ export default function Menu({ cantidad, carritoAbierto, alTocarCarrito }: Props
   return (
     <nav className="sticky top-0 z-40 border-b border-white/10 bg-noche">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-3 px-5 py-4 sm:px-10">
-      <span className="font-display text-2xl uppercase tracking-wide">
+      <a href="#inicio" className="font-display text-2xl uppercase tracking-wide">
         {tienda.nombre}
         <span className="text-acento">{tienda.apellido}</span>
-      </span>
+      </a>
       <div className="flex items-center gap-5 text-sm text-hueso-suave sm:gap-7">
-        <a href="#catalogo" className="hover:text-hueso">
+        <a href="#catalogo" className="py-2 hover:text-hueso">
           Catálogo
         </a>
-        <a href="#licencias" className="hover:text-hueso">
+        <a href="#licencias" className="py-2 hover:text-hueso">
           Licencias
         </a>
         <button

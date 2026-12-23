@@ -24,7 +24,7 @@ export const beats: Beat[] = [
     portada: "luna",
     genero: "Reggaeton",
     bpm: 96,
-    duracion: "00:30",
+    duracion: "0:30",
     audio: "/muestras/perreo-nocturno.mp3",
     licencias: [
       { tipo: "MP3", detalle: "Hasta 1M streams", precio: 29.99 },
@@ -37,7 +37,7 @@ export const beats: Beat[] = [
     portada: "tambor",
     genero: "Afrobeat",
     bpm: 104,
-    duracion: "00:30",
+    duracion: "0:30",
     audio: "/muestras/tambo.mp3",
     licencias: [
       { tipo: "MP3", detalle: "Hasta 1M streams", precio: 24.99 },
@@ -50,7 +50,7 @@ export const beats: Beat[] = [
     portada: "bocina",
     genero: "Dembow",
     bpm: 110,
-    duracion: "00:30",
+    duracion: "0:30",
     audio: "/muestras/dembow-sucio.mp3",
     licencias: [
       { tipo: "MP3", detalle: "Hasta 1M streams", precio: 34.99 },

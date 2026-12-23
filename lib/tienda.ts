@@ -3,6 +3,7 @@ export const tienda = {
   nombre: "Mosar",
   apellido: "Beats",
   descripcion: "Beats originales de reggaeton, afro y más",
+  url: "https://mosar-beats.vercel.app", // cámbiala cuando tengas tu dominio
 };
 
 export const nombreTienda = `${tienda.nombre} ${tienda.apellido}`;

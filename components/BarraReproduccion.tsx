@@ -62,10 +62,10 @@ export default function BarraReproduccion(props: Props) {
               disabled={!duracion}
               onChange={(e) => props.alIrA(Number(e.target.value))}
               aria-label="Avance"
-              aria-valuetext={`${formatoTiempo(tiempo)} de ${formatoTiempo(duracion)}`}
+              aria-valuetext={`${formatoTiempo(tiempo)} de ${formatoTiempo(Math.round(duracion))}`}
               className="min-w-0 flex-1 accent-acento"
             />
-            <span>{formatoTiempo(duracion)}</span>
+            <span>{formatoTiempo(Math.round(duracion))}</span>
           </div>
         </div>
 

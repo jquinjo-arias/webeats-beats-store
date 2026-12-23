@@ -15,8 +15,19 @@ const inter = Inter({
 });
 
 export const metadata: Metadata = {
-  title: nombreTienda,
-  description: tienda.descripcion,
+  metadataBase: new URL(tienda.url),
+  title: `${nombreTienda} | ${tienda.descripcion}`,
+  description: `${tienda.descripcion}. Escúchalos y elige tu licencia.`,
+  // Lo que se ve al compartir el enlace. La imagen es app/opengraph-image.png.
+  openGraph: {
+    title: nombreTienda,
+    description: tienda.descripcion,
+    siteName: nombreTienda,
+    url: "/",
+    locale: "es",
+    type: "website",
+  },
+  twitter: { card: "summary_large_image" },
 };
 
 export default function RootLayout({
