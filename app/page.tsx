@@ -33,8 +33,8 @@ export default function Home() {
         alTocarCarrito={() => setCarritoAbierto(!carritoAbierto)}
       />
 
-      <header className="contenedor pb-6 pt-8 md:pt-12">
-        <h1 className="text-balance font-display text-3xl leading-tight sm:text-[2.6rem] xl:text-6xl">
+      <header className="contenedor pb-6 pt-8 md:pt-12 xl:pb-5 xl:pt-5">
+        <h1 className="text-balance font-display text-3xl leading-tight sm:text-[2.6rem] xl:text-5xl 2xl:text-6xl">
           El ritmo que te mueve primero
         </h1>
         <p className="mt-2 text-lg text-hueso-suave">{tienda.descripcion}</p>
@@ -42,7 +42,7 @@ export default function Home() {
 
       {/* En pantallas grandes, las licencias van al lado de los beats. */}
       <div className="contenedor xl:grid xl:grid-cols-[1fr_22rem] xl:items-start xl:gap-12 2xl:grid-cols-[1fr_24rem] 2xl:gap-20">
-        <section id="catalogo" aria-label="Catálogo" className="scroll-mt-20 pb-16">
+        <section id="catalogo" aria-label="Catálogo" className="scroll-mt-20 pb-16 xl:pb-6">
           <ul>
             {beats.map((beat) => (
               <FilaBeat

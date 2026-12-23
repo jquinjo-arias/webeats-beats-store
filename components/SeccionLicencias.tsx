@@ -14,23 +14,23 @@ const colores = ["bg-hibisco text-noche", "bg-mango text-noche", "bg-selva text-
 
 export default function SeccionLicencias() {
   return (
-    <section id="licencias" className="scroll-mt-20 pb-12 xl:sticky xl:top-24">
+    <section id="licencias" className="scroll-mt-20 pb-12 xl:pb-6 xl:sticky xl:top-24">
       <h2 className="font-display text-2xl sm:text-[1.75rem]">Licencias</h2>
-      <div className="mt-5 grid sm:grid-cols-3 xl:grid-cols-1">
+      <div className="mt-5 grid xl:mt-3 sm:grid-cols-3 xl:grid-cols-1">
         {licencias.map((licencia, i) => (
           <div
             key={licencia.tipo}
-            className={`flex flex-wrap items-end justify-between gap-x-3 gap-y-2 p-5 sm:block sm:p-6 xl:flex ${colores[i % colores.length]}`}
+            className={`flex flex-wrap items-end justify-between gap-x-3 gap-y-2 p-5 sm:block sm:p-6 xl:flex xl:px-5 xl:py-4 ${colores[i % colores.length]}`}
           >
             <div>
-              <h3 className="font-display text-2xl leading-tight md:text-[1.75rem]">{licencia.tipo}</h3>
+              <h3 className="font-display text-2xl leading-tight md:text-[1.75rem] xl:text-2xl">{licencia.tipo}</h3>
               <p className="mt-1">{licencia.detalle}</p>
             </div>
             <p className="shrink-0 font-bold sm:mt-10 sm:text-xl xl:mt-0 xl:text-lg">Desde {formatoPrecio(licencia.desde)}</p>
           </div>
         ))}
       </div>
-      <p className="mt-4 text-hueso-suave">El precio exacto depende del beat.</p>
+      <p className="mt-4 text-hueso-suave xl:mt-3">El precio exacto depende del beat.</p>
     </section>
   );
 }
