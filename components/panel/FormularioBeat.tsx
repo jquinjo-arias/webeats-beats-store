@@ -1,6 +1,5 @@
 "use client";
 
-import { uploadPresigned } from "@vercel/blob/client";
 import { useEffect, useState } from "react";
 import { eliminarBeat, guardarBeat } from "@/app/panel/acciones";
 import { LICENCIAS } from "@/lib/beats";
@@ -8,7 +7,9 @@ import type { Ajustes } from "@/lib/catalogo";
 import { DIBUJOS, TONALIDADES } from "@/lib/opciones";
 import type { BeatPanel } from "@/lib/panel";
 import { leerOnda, recortarPortada } from "@/lib/prepararArchivos";
+import { subirArchivo } from "@/lib/subir";
 import { formatoTiempo } from "@/lib/tienda";
+import { TIPOS, type TipoArchivo } from "@/lib/tiposArchivo";
 import Portada from "../Portada";
 import BotonQuitar from "./BotonQuitar";
 import Campo from "./Campo";
@@ -19,15 +20,6 @@ type Props = {
   generos: string[];
   habituales: Ajustes;
 };
-
-type Tipo = "muestra" | "portada" | "mp3" | "wav";
-
-const DESTINOS = {
-  muestra: { carpeta: "muestras", fin: "mp3", acceso: "public", contenido: "audio/mpeg", texto: "la muestra" },
-  portada: { carpeta: "portadas", fin: "jpg", acceso: "public", contenido: "image/jpeg", texto: "la portada" },
-  mp3: { carpeta: "completos", fin: "mp3", acceso: "private", contenido: "audio/mpeg", texto: "el MP3 completo" },
-  wav: { carpeta: "completos", fin: "wav", acceso: "private", contenido: "audio/wav", texto: "el WAV" },
-} as const;
 
 // Un error que ya viene explicado para quien usa el panel.
 class Aviso extends Error {}
@@ -63,18 +55,11 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
     }
   }
 
-  async function subir(tipo: Tipo, archivo: File) {
-    const { carpeta, fin, acceso, contenido, texto } = DESTINOS[tipo];
+  async function subir(tipo: TipoArchivo, archivo: File) {
+    const { texto } = TIPOS[tipo];
     setAvance(`Subiendo ${texto}`);
     try {
-      // Un nombre al azar, para que nadie lo adivine ni se repita.
-      return await uploadPresigned(`${carpeta}/${crypto.randomUUID()}.${fin}`, archivo, {
-        access: acceso,
-        contentType: contenido,
-        handleUploadUrl: "/api/subir",
-        clientPayload: tipo,
-        onUploadProgress: ({ percentage }) => setAvance(`Subiendo ${texto}: ${Math.round(percentage)} %`),
-      });
+      return await subirArchivo(tipo, archivo, (porcentaje) => setAvance(`Subiendo ${texto}: ${porcentaje} %`));
     } catch (e) {
       console.error(e);
       throw new Aviso(`No se pudo subir ${texto}. Revisa tu conexión y vuelve a guardar.`);
@@ -103,14 +88,14 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
         onda = await leerOnda(muestra.archivo).catch(() => {
           throw new Aviso("No se pudo leer el MP3 de muestra. Prueba con otro archivo.");
         });
-        audio = (await subir("muestra", muestra.archivo)).url;
+        audio = await subir("muestra", muestra.archivo);
       }
       const mp3 = archivo("completo-mp3");
       const wav = archivo("completo-wav");
       const nuevos = {
-        portada: foto ? (await subir("portada", foto.archivo)).url : portada,
-        archivo_mp3: mp3 ? (await subir("mp3", mp3)).pathname : (beat?.archivo_mp3 ?? null),
-        archivo_wav: wav ? (await subir("wav", wav)).pathname : (beat?.archivo_wav ?? null),
+        portada: foto ? await subir("portada", foto.archivo) : portada,
+        archivo_mp3: mp3 ? await subir("mp3", mp3) : (beat?.archivo_mp3 ?? null),
+        archivo_wav: wav ? await subir("wav", wav) : (beat?.archivo_wav ?? null),
       };
 
       setAvance("Guardando");

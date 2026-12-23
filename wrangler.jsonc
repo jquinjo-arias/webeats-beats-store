@@ -1,0 +1,23 @@
+// Lo que Cloudflare necesita saber para publicar la tienda.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "mosar-beats",
+  "main": ".open-next/worker.js",
+  "compatibility_date": "2026-12-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": { "directory": ".open-next/assets", "binding": "ASSETS" },
+  "observability": { "enabled": true },
+  "services": [{ "binding": "WORKER_SELF_REFERENCE", "service": "mosar-beats" }],
+  // El almacén: archivos de los beats y páginas ya armadas, en carpetas distintas.
+  "r2_buckets": [
+    { "binding": "ARCHIVOS", "bucket_name": "mosar-beats" },
+    { "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "mosar-beats" }
+  ],
+  "durable_objects": {
+    "bindings": [
+      { "name": "NEXT_CACHE_DO_QUEUE", "class_name": "DOQueueHandler" },
+      { "name": "NEXT_TAG_CACHE_DO_SHARDED", "class_name": "DOShardedTagCache" }
+    ]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["DOQueueHandler", "DOShardedTagCache"] }]
+}

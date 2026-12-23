@@ -1,70 +1,103 @@
 import "server-only";
-import { del, issueSignedToken, presignUrl } from "@vercel/blob";
+import type { R2UploadedPart } from "@cloudflare/workers-types";
+import { nube } from "./nube";
+import { PEDAZO, TIPOS, type TipoArchivo } from "./tiposArchivo";
 
-// Hay dos almacenes: uno público para lo que se ve y se oye en la tienda, y
-// uno privado para los beats completos. En Vercel, BLOB_READ_WRITE_TOKEN es del
-// público (mosar-muestras) y COMPLETOS_STORE_ID, del privado (mosar-completos).
-const ALMACENES = {
-  public: { token: process.env.BLOB_READ_WRITE_TOKEN, storeId: undefined },
-  private: { token: process.env.COMPLETOS_READ_WRITE_TOKEN, storeId: process.env.COMPLETOS_STORE_ID },
-};
-
-const MB = 1024 * 1024;
-
-export const TIPOS = {
-  muestra: { acceso: "public", ruta: /^muestras\/[a-z0-9-]+\.mp3$/, contenido: "audio/mpeg", maximo: 20 * MB },
-  portada: { acceso: "public", ruta: /^portadas\/[a-z0-9-]+\.jpg$/, contenido: "image/jpeg", maximo: 5 * MB },
-  mp3: { acceso: "private", ruta: /^completos\/[a-z0-9-]+\.mp3$/, contenido: "audio/mpeg", maximo: 50 * MB },
-  wav: { acceso: "private", ruta: /^completos\/[a-z0-9-]+\.wav$/, contenido: "audio/wav", maximo: 300 * MB },
-} as const;
-
-export type TipoArchivo = keyof typeof TIPOS;
+// Todo va en un solo almacén de Cloudflare (R2), que es privado. Las muestras y
+// las portadas se entregan en /archivos/... y los beats completos, que están en
+// la carpeta "completos", solo desde el panel.
+function almacen() {
+  const conectado = nube()?.env.ARCHIVOS;
+  if (!conectado) throw new Error("Falta conectar el almacén de archivos.");
+  return conectado;
+}
 
 export function esTipo(tipo: string | null): tipo is TipoArchivo {
   return tipo !== null && Object.hasOwn(TIPOS, tipo);
 }
 
-function credencial(acceso: "public" | "private") {
-  const { token, storeId } = ALMACENES[acceso];
-  if (!token && !storeId) throw new Error("Falta conectar el almacén de archivos.");
-  return token ? { token } : { storeId };
+const esRutaDe = (tipo: TipoArchivo, ruta: string) =>
+  new RegExp(`^${TIPOS[tipo].carpeta}/[0-9a-f-]{36}\\.${TIPOS[tipo].fin}$`).test(ruta);
+
+export async function empezarSubida(tipo: TipoArchivo) {
+  const { carpeta, fin, contenido } = TIPOS[tipo];
+  // Un nombre al azar, para que nadie lo adivine ni se repita.
+  const ruta = `${carpeta}/${crypto.randomUUID()}.${fin}`;
+  const { uploadId } = await almacen().createMultipartUpload(ruta, { httpMetadata: { contentType: contenido } });
+  return { ruta, subida: uploadId };
 }
 
-// Permiso para subir un solo archivo, de un solo tipo, durante una hora.
-export function permisoParaSubir(tipo: TipoArchivo, ruta: string) {
-  const { acceso, contenido, maximo } = TIPOS[tipo];
-  return issueSignedToken({
-    ...credencial(acceso),
-    pathname: ruta,
-    operations: ["put"],
-    allowedContentTypes: [contenido],
-    maximumSizeInBytes: maximo,
+export async function subirPedazo(tipo: TipoArchivo, ruta: string, subida: string, numero: number, datos: ArrayBuffer) {
+  const ultimo = Math.ceil(TIPOS[tipo].maximo / PEDAZO);
+  const bien = esRutaDe(tipo, ruta) && Number.isInteger(numero) && numero >= 1 && numero <= ultimo;
+  if (!bien || datos.byteLength === 0 || datos.byteLength > PEDAZO) throw new Error("Pedazo no permitido.");
+  return almacen().resumeMultipartUpload(ruta, subida).uploadPart(numero, datos);
+}
+
+// Une los pedazos y devuelve lo que se guarda en la base: la dirección pública
+// de muestras y portadas, o la ruta interna de los beats completos.
+export async function terminarSubida(tipo: TipoArchivo, ruta: string, subida: string, pedazos: R2UploadedPart[]) {
+  if (!esRutaDe(tipo, ruta)) throw new Error("Archivo no permitido.");
+  await almacen().resumeMultipartUpload(ruta, subida).complete(pedazos);
+  return TIPOS[tipo].carpeta === "completos" ? ruta : `/archivos/${ruta}`;
+}
+
+export const esPublico = (direccion: string) => /^\/archivos\/(muestras|portadas)\/[\w-]+\.(mp3|jpg)$/.test(direccion);
+
+// "bytes=100-199", "bytes=100-" o "bytes=-50": los navegadores piden el audio
+// por partes para poder adelantarlo.
+function leerRango(texto: string | null) {
+  const [, desde, hasta] = texto?.match(/^bytes=(\d*)-(\d*)$/) ?? [];
+  if (desde) return { offset: Number(desde), length: hasta ? Number(hasta) - Number(desde) + 1 : undefined };
+  return hasta ? { suffix: Number(hasta) } : undefined;
+}
+
+export async function responder(
+  peticion: Request,
+  total: number,
+  cabeceras: Record<string, string>,
+  leer: (inicio: number, largo: number) => BodyInit | null | Promise<BodyInit | null>,
+) {
+  const rango = leerRango(peticion.headers.get("range"));
+  const inicio = rango?.suffix ? Math.max(0, total - rango.suffix) : (rango?.offset ?? 0);
+  const largo = Math.min(rango?.length ?? total, total - inicio);
+  if (largo <= 0) return new Response(null, { status: 416, headers: { "content-range": `bytes */${total}` } });
+  return new Response(await leer(inicio, largo), {
+    status: rango ? 206 : 200,
+    headers: {
+      "accept-ranges": "bytes",
+      "content-length": String(largo),
+      "x-content-type-options": "nosniff",
+      ...(rango && { "content-range": `bytes ${inicio}-${inicio + largo - 1}/${total}` }),
+      ...cabeceras,
+    },
   });
 }
 
-// Enlace para descargar un beat completo. Deja de servir a los 5 minutos.
-export async function enlacePrivado(ruta: string) {
-  const vence = Date.now() + 5 * 60 * 1000;
-  const permiso = await issueSignedToken({
-    ...credencial("private"),
-    pathname: ruta,
-    operations: ["get"],
-    validUntil: vence,
+export async function entregar(ruta: string, peticion: Request, extra: Record<string, string>) {
+  const ficha = await almacen().head(ruta);
+  if (!ficha) return new Response("Ese archivo no existe.", { status: 404 });
+  const cabeceras = { "content-type": ficha.httpMetadata?.contentType ?? "application/octet-stream", etag: ficha.httpEtag, ...extra };
+  return responder(peticion, ficha.size, cabeceras, async (offset, length) => {
+    const archivo = await almacen().get(ruta, { range: { offset, length } });
+    return (archivo?.body ?? null) as ReadableStream | null;
   });
-  return (await presignUrl(permiso, { access: "private", operation: "get", pathname: ruta })).presignedUrl;
 }
 
-export const esPublico = (direccion: string) =>
-  /^https:\/\/[a-z0-9]+\.public\.blob\.vercel-storage\.com\/(muestras|portadas)\/[\w.-]+$/.test(direccion);
+export async function leerPortada(direccion: string) {
+  const archivo = await almacen().get(direccion.replace("/archivos/", ""));
+  return archivo?.arrayBuffer();
+}
 
 // Borra lo que ya no se usa. Si falla solo sobra un archivo, así que se anota
 // y se sigue.
-export async function borrarArchivos(rutas: (string | null)[]) {
-  const publicos = rutas.filter((ruta) => ruta !== null).filter(esPublico);
-  const privados = rutas.filter((ruta) => ruta !== null).filter((ruta) => ruta.startsWith("completos/"));
+export async function borrarArchivos(direcciones: (string | null)[]) {
+  const rutas = direcciones
+    .filter((direccion) => direccion !== null)
+    .filter((direccion) => esPublico(direccion) || direccion.startsWith("completos/"))
+    .map((direccion) => direccion.replace("/archivos/", ""));
   try {
-    if (publicos.length) await del(publicos, credencial("public"));
-    if (privados.length) await del(privados, credencial("private"));
+    if (rutas.length) await almacen().delete(rutas);
   } catch (error) {
     console.error("No se pudieron borrar archivos", error);
   }

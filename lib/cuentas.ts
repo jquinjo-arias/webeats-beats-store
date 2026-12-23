@@ -3,25 +3,29 @@ import { createHash, randomBytes, timingSafeEqual } from "node:crypto";
 import { betterAuth } from "better-auth";
 import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import type { Pool } from "pg";
 import { cache } from "react";
 import { conexion, consultar, hayBase } from "./base";
+import { tienda } from "./tienda";
 
 export const panelListo = hayBase && Boolean(process.env.BETTER_AUTH_SECRET);
 
+const hostDePrueba = process.env.NODE_ENV === "development" ? "localhost:*" : process.env.HOST_DE_PRUEBA;
+
 function crear() {
   return betterAuth({
-    database: conexion(),
+    // Cada consulta pide su conexión, para no reusar la de otra visita.
+    database: { connect: () => conexion().connect() } as Pool,
     secret: process.env.BETTER_AUTH_SECRET,
-    // Direcciones desde las que se puede entrar: la oficial y, en las
-    // versiones de prueba, solo las de esa versión.
-    baseURL:
-      process.env.VERCEL_ENV === "production"
-        ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
-        : { allowedHosts: ["localhost:*", process.env.VERCEL_URL, process.env.VERCEL_BRANCH_URL].filter((host) => host !== undefined) },
+    // Direcciones desde las que se puede entrar: la oficial y, solo mientras
+    // se prueba, la que diga HOST_DE_PRUEBA.
+    baseURL: { allowedHosts: [new URL(tienda.url).host, ...(hostDePrueba ? [hostDePrueba] : [])] },
     // Nadie puede registrarse por su cuenta: solo con una invitación.
     emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 10 },
     // Frena a quien intente adivinar contraseñas.
     rateLimit: { enabled: true, storage: "database" },
+    // Quién hace cada intento. Este dato lo pone Cloudflare y no se puede inventar.
+    advanced: { ipAddress: { ipAddressHeaders: ["cf-connecting-ip"] } },
     telemetry: { enabled: false },
   });
 }

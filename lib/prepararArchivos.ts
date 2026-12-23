@@ -29,11 +29,11 @@ export async function recortarPortada(archivo: File) {
   const imagen = await createImageBitmap(archivo);
   const lado = Math.min(imagen.width, imagen.height);
   const lienzo = document.createElement("canvas");
-  lienzo.width = lienzo.height = Math.min(lado, 1200);
+  lienzo.width = lienzo.height = Math.min(lado, 800);
   lienzo
     .getContext("2d")!
     .drawImage(imagen, (imagen.width - lado) / 2, (imagen.height - lado) / 2, lado, lado, 0, 0, lienzo.width, lienzo.width);
-  const blob = await new Promise<Blob | null>((listo) => lienzo.toBlob(listo, "image/jpeg", 0.88));
+  const blob = await new Promise<Blob | null>((listo) => lienzo.toBlob(listo, "image/jpeg", 0.85));
   if (!blob) throw new Error("No se pudo leer la imagen.");
   return new File([blob], "portada.jpg", { type: "image/jpeg" });
 }

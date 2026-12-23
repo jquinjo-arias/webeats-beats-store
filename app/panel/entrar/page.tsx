@@ -3,8 +3,6 @@ import FormularioEntrar from "@/components/panel/FormularioEntrar";
 import Tarjeta from "@/components/panel/Tarjeta";
 import { leerSesion, panelListo } from "@/lib/cuentas";
 
-export const dynamic = "force-dynamic";
-
 export default async function PaginaEntrar() {
   if (await leerSesion()) redirect("/panel");
   return (

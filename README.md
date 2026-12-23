@@ -1,6 +1,6 @@
 # Mosar Beats
 
-Tienda de beats hecha con Next.js. Se publica sola en Vercel al subir cambios a `main`.
+Tienda de beats hecha con Next.js. Preparada para publicarse en Cloudflare.
 
 ## Probarla en tu computador
 
@@ -23,13 +23,20 @@ y el panel avisa que no está conectado.
 - `lib`: los datos, las cuentas y los archivos.
 - `scripts/base.mjs`: prepara las tablas de la base de datos antes de cada publicación.
 
+## Cloudflare
+
+- `wrangler.jsonc`: lo que la tienda tiene conectado. El almacén de archivos es un bucket de R2 llamado `mosar-beats`.
+- `open-next.config.ts`: cómo se guardan las páginas ya armadas.
+- Comando para compilar: `npx opennextjs-cloudflare build`
+- Comando para publicar: `npx opennextjs-cloudflare deploy`
+
+La dirección de la tienda está en `lib/tienda.ts`. Tiene que ser la real, porque el panel solo deja entrar desde ella.
+
 ## Lo que necesita el panel
 
-Se configura en Vercel, en las variables del proyecto:
+Se guarda en Cloudflare como secretos, nunca en este repositorio:
 
-- `DATABASE_URL`: base de datos Postgres.
-- `BLOB_READ_WRITE_TOKEN`: almacén público, para muestras y portadas.
-- `COMPLETOS_STORE_ID`: almacén privado, para los MP3 y WAV completos.
+- `DATABASE_URL`: base de datos Postgres. También hace falta al compilar.
 - `BETTER_AUTH_SECRET`: texto largo al azar que protege las sesiones.
 - `PANEL_CODIGO`: código para crear la primera cuenta en `/panel/invitacion/<código>`. Después deja de servir.
 

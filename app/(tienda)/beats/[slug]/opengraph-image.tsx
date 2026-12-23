@@ -1,9 +1,9 @@
-import { readFile } from "node:fs/promises";
-import { join } from "node:path";
 import { ImageResponse } from "next/og";
 import { dibujos, esDibujo } from "@/components/Portada";
 import type { Beat } from "@/lib/beats";
+import { leerPortada } from "@/lib/archivos";
 import { leerBeats } from "@/lib/catalogo";
+import { leerPublico } from "@/lib/nube";
 import { nombreTienda } from "@/lib/tienda";
 
 // La imagen que sale al compartir la página de un beat.
@@ -11,8 +11,10 @@ export const alt = "Portada del beat";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export async function generateStaticParams() {
-  return (await leerBeats()).map((beat) => ({ slug: beat.id }));
+// Se dibuja la primera vez que alguien comparte el beat, porque al compilar
+// todavía no se puede leer el almacén de portadas.
+export function generateStaticParams() {
+  return [];
 }
 
 async function portada(beat: Beat) {
@@ -24,9 +26,9 @@ async function portada(beat: Beat) {
     );
   }
   // Si la imagen no carga, se comparte solo el texto en vez de fallar.
-  const respuesta = await fetch(beat.portada).catch(() => null);
-  if (!respuesta?.ok) return null;
-  const datos = Buffer.from(await respuesta.arrayBuffer()).toString("base64");
+  const archivo = await leerPortada(beat.portada).catch(() => null);
+  if (!archivo) return null;
+  const datos = Buffer.from(archivo).toString("base64");
   return <img src={`data:image/jpeg;base64,${datos}`} alt="" width={630} height={630} style={{ objectFit: "cover" }} />;
 }
 
@@ -34,7 +36,7 @@ export default async function Imagen({ params }: { params: Promise<{ slug: strin
   const { slug } = await params;
   const beat = (await leerBeats()).find(({ id }) => id === slug);
   if (!beat) return new Response("No existe", { status: 404 });
-  const letra = await readFile(join(process.cwd(), "assets/BowlbyOne-Regular.ttf"));
+  const letra = await leerPublico("/letras/BowlbyOne-Regular.ttf");
 
   return new ImageResponse(
     (
@@ -49,6 +51,6 @@ export default async function Imagen({ params }: { params: Promise<{ slug: strin
         </div>
       </div>
     ),
-    { ...size, fonts: [{ name: "Bowlby One", data: letra, weight: 400, style: "normal" }] },
+    { ...size, fonts: letra ? [{ name: "Bowlby One", data: letra, weight: 400, style: "normal" }] : undefined },
   );
 }
