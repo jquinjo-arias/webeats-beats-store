@@ -28,8 +28,8 @@ y el panel avisa que no está conectado.
 Se configura en Vercel, en las variables del proyecto:
 
 - `DATABASE_URL`: base de datos Postgres.
-- `BLOB_*`: almacén público, para muestras y portadas.
-- `COMPLETOS_*`: almacén privado, para los MP3 y WAV completos.
+- `BLOB_READ_WRITE_TOKEN`: almacén público, para muestras y portadas.
+- `COMPLETOS_STORE_ID`: almacén privado, para los MP3 y WAV completos.
 - `BETTER_AUTH_SECRET`: texto largo al azar que protege las sesiones.
 - `PANEL_CODIGO`: código para crear la primera cuenta en `/panel/invitacion/<código>`. Después deja de servir.
 

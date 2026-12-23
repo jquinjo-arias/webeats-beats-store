@@ -2,9 +2,10 @@ import "server-only";
 import { del, issueSignedToken, presignUrl } from "@vercel/blob";
 
 // Hay dos almacenes: uno público para lo que se ve y se oye en la tienda, y
-// uno privado para los beats completos.
+// uno privado para los beats completos. En Vercel, BLOB_READ_WRITE_TOKEN es del
+// público (mosar-muestras) y COMPLETOS_STORE_ID, del privado (mosar-completos).
 const ALMACENES = {
-  public: { token: process.env.BLOB_READ_WRITE_TOKEN, storeId: process.env.BLOB_STORE_ID },
+  public: { token: process.env.BLOB_READ_WRITE_TOKEN, storeId: undefined },
   private: { token: process.env.COMPLETOS_READ_WRITE_TOKEN, storeId: process.env.COMPLETOS_STORE_ID },
 };
 
