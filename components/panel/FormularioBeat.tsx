@@ -8,6 +8,7 @@ import { DIBUJOS, TONALIDADES } from "@/lib/opciones";
 import type { BeatPanel } from "@/lib/panel";
 import { leerOnda, recortarPortada } from "@/lib/prepararArchivos";
 import { subirArchivo } from "@/lib/subir";
+import { useMuestraSola } from "@/lib/useMuestraSola";
 import { formatoTiempo } from "@/lib/tienda";
 import { TIPOS, type TipoArchivo } from "@/lib/tiposArchivo";
 import Portada from "../Portada";
@@ -28,6 +29,11 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
   const [portada, setPortada] = useState(beat?.portada ?? DIBUJOS[0]);
   const [foto, setFoto] = useState<{ archivo: File; vista: string } | null>(null);
   const [muestra, setMuestra] = useState<{ archivo: File; vista: string } | null>(null);
+  const [completos, setCompletos] = useState<{ mp3: File | null; wav: File | null }>({ mp3: null, wav: null });
+  // Al editar empieza apagado, para no cambiar sin querer lo que ya estaba.
+  const [automatico, setAutomatico] = useState(!beat);
+  const hayMarca = habituales.marca !== "";
+  const solo = useMuestraSola(hayMarca, Number(habituales.marca_cada));
   const [avance, setAvance] = useState<string | null>(null); // lo que se está haciendo
   const [error, setError] = useState<string | null>(null);
 
@@ -43,6 +49,17 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
     window.addEventListener("beforeunload", avisar);
     return () => window.removeEventListener("beforeunload", avisar);
   }, [ocupado]);
+
+  // Cada vez que cambia un archivo, se vuelve a crear lo que falte. Lo que la
+  // persona eligió a mano siempre gana.
+  function preparar(cambio: { mp3?: File | null; wav?: File | null; muestra?: File | null; automatico?: boolean }) {
+    const { mp3, wav } = { ...completos, ...cambio };
+    const suya = cambio.muestra === undefined ? muestra : cambio.muestra;
+    setCompletos({ mp3, wav });
+    solo.crear((cambio.automatico ?? automatico) ? (wav ?? mp3) : null, !mp3, !suya);
+  }
+
+  const sonido: { archivo: File; vista: string; onda?: Awaited<ReturnType<typeof leerOnda>> } | undefined = muestra ?? solo.muestra; // la muestra que se va a subir
 
   async function elegirFoto(archivo: File | undefined) {
     if (!archivo) return;
@@ -70,28 +87,24 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
     e.preventDefault();
     const datos = new FormData(e.currentTarget);
     const campo = (nombre: string) => String(datos.get(nombre) ?? "");
-    const archivo = (nombre: string) => {
-      const elegido = datos.get(nombre);
-      return elegido instanceof File && elegido.size > 0 ? elegido : null;
-    };
     const precio = (nombre: string) => (campo(nombre) ? Number(campo(nombre).replace(/\D/g, "")) : null);
 
     setError(null);
     try {
-      if (!muestra && !beat) throw new Aviso("Falta el MP3 de muestra.");
+      if (!sonido && !beat) throw new Aviso("Falta el MP3 de muestra.");
       if (LICENCIAS.every((licencia) => precio(licencia.campo) === null)) throw new Aviso("Pon el precio de al menos una licencia.");
 
       let onda = { duracion: beat?.duracion ?? 0, picos: beat?.picos ?? [] };
       let audio = beat?.audio ?? "";
-      if (muestra) {
+      if (sonido) {
         setAvance("Leyendo la muestra");
-        onda = await leerOnda(muestra.archivo).catch(() => {
+        onda = sonido.onda ?? (await leerOnda(sonido.archivo).catch(() => {
           throw new Aviso("No se pudo leer el MP3 de muestra. Prueba con otro archivo.");
-        });
-        audio = await subir("muestra", muestra.archivo);
+        }));
+        audio = await subir("muestra", sonido.archivo);
       }
-      const mp3 = archivo("completo-mp3");
-      const wav = archivo("completo-wav");
+      const mp3 = completos.mp3 ?? solo.mp3;
+      const { wav } = completos;
       const nuevos = {
         portada: foto ? await subir("portada", foto.archivo) : portada,
         archivo_mp3: mp3 ? await subir("mp3", mp3) : (beat?.archivo_mp3 ?? null),
@@ -191,37 +204,74 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
         </div>
 
         <section aria-labelledby="titulo-archivos">
-          <h2 id="titulo-archivos" className="mb-4 text-xl font-bold">
+          <h2 id="titulo-archivos" className="text-xl font-bold">
             Archivos
           </h2>
+          <p className="mb-4 mt-1 text-hueso-suave">
+            {hayMarca ? (
+              "Elige el WAV y el panel crea el MP3 y la muestra con tu marca de voz. También puedes elegirlos tú."
+            ) : (
+              <>
+                Elige el WAV y el panel crea el MP3.{" "}
+                <a href="/panel/ajustes#marca" target="_blank" className="text-hueso underline underline-offset-4 hover:text-acento">
+                  Sube tu marca de voz
+                </a>{" "}
+                y también creará la muestra.
+              </>
+            )}
+          </p>
           <div className="grid gap-4 sm:grid-cols-3">
             <CampoArchivo
-              etiqueta="Muestra"
-              name="muestra"
-              accept=".mp3,audio/mpeg"
-              ayuda="MP3 con tu marca de voz. Es lo que todos pueden oír."
-              estado={beat && `Subida, dura ${formatoTiempo(Math.round(beat.duracion))}`}
-              maximo={20}
-              alElegir={(archivo) => setMuestra(archivo && { archivo, vista: URL.createObjectURL(archivo) })}
-            />
-            <CampoArchivo
-              etiqueta="MP3 completo"
-              name="completo-mp3"
-              accept=".mp3,audio/mpeg"
-              ayuda="Sin marca de voz. Queda privado."
-              estado={beat?.archivo_mp3 && <Descarga id={beat.id} tipo="mp3" />}
-              maximo={50}
-            />
-            <CampoArchivo
               etiqueta="WAV completo"
-              name="completo-wav"
               accept=".wav,audio/wav"
               ayuda="Para la licencia WAV y la exclusiva. Queda privado."
               estado={beat?.archivo_wav && <Descarga id={beat.id} tipo="wav" />}
               maximo={300}
+              alElegir={(wav) => preparar({ wav })}
+            />
+            <CampoArchivo
+              etiqueta="MP3 completo"
+              accept=".mp3,audio/mpeg"
+              ayuda="Sin marca de voz. Queda privado."
+              estado={solo.mp3 ? "Creado desde el WAV" : beat?.archivo_mp3 && <Descarga id={beat.id} tipo="mp3" />}
+              maximo={50}
+              alElegir={(mp3) => preparar({ mp3 })}
+            />
+            <CampoArchivo
+              etiqueta="Muestra"
+              accept=".mp3,audio/mpeg"
+              ayuda="Con tu marca de voz. Es lo que todos pueden oír."
+              estado={solo.muestra ? "Creada con tu marca de voz" : beat && `Subida, dura ${formatoTiempo(Math.round(beat.duracion))}`}
+              maximo={20}
+              alElegir={(archivo) => {
+                setMuestra(archivo && { archivo, vista: URL.createObjectURL(archivo) });
+                preparar({ muestra: archivo });
+              }}
             />
           </div>
-          {(muestra || beat) && <audio controls preload="none" src={muestra?.vista ?? beat?.audio} className="mt-4 h-11 w-full" />}
+          {beat && (completos.wav || completos.mp3) && (
+            <label className="mt-4 flex cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                role="switch"
+                checked={automatico}
+                onChange={(e) => {
+                  setAutomatico(e.target.checked);
+                  preparar({ automatico: e.target.checked });
+                }}
+                className="interruptor"
+              />
+              <span className="font-bold">Crear de nuevo lo demás con este archivo</span>
+            </label>
+          )}
+          <p role="status" className="mt-4 tabular-nums text-hueso-suave empty:hidden">{solo.avance}</p>
+          {solo.error && <p role="alert" className="mt-4 text-acento">{solo.error}</p>}
+          {(sonido || beat) && (
+            <div className="mt-4">
+              {sonido && <p className="mb-2">Escucha la muestra antes de subirla:</p>}
+              <audio controls preload="none" aria-label="Escuchar la muestra" src={sonido?.vista ?? beat?.audio} className="h-11 w-full" />
+            </div>
+          )}
         </section>
 
         <fieldset>
@@ -248,8 +298,8 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
       </fieldset>
 
       <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
-        <button disabled={ocupado} className="boton boton-acento px-6 py-2.5">
-          {ocupado ? "Guardando" : beat ? "Guardar cambios" : "Subir beat"}
+        <button disabled={ocupado || solo.avance !== null} className="boton boton-acento px-6 py-2.5">
+          {ocupado ? "Guardando" : solo.avance ? "Preparando" : beat ? "Guardar cambios" : "Subir beat"}
         </button>
         <p role="status" className="tabular-nums text-hueso-suave">
           {avance}
@@ -270,7 +320,6 @@ function Descarga({ id, tipo }: { id: string; tipo: string }) {
 
 type PropsArchivo = {
   etiqueta: string;
-  name: string;
   accept: string;
   ayuda: string;
   estado?: React.ReactNode; // lo que ya hay subido
@@ -278,7 +327,7 @@ type PropsArchivo = {
   alElegir?: (archivo: File | null) => void;
 };
 
-function CampoArchivo({ etiqueta, name, accept, ayuda, estado, maximo, alElegir }: PropsArchivo) {
+function CampoArchivo({ etiqueta, accept, ayuda, estado, maximo, alElegir }: PropsArchivo) {
   const [elegido, setElegido] = useState("");
   const [error, setError] = useState("");
 
@@ -304,7 +353,7 @@ function CampoArchivo({ etiqueta, name, accept, ayuda, estado, maximo, alElegir 
       <p className={`mb-3 truncate text-[0.9375rem] ${error ? "text-acento" : ""}`}>{error || elegido || estado || "Sin archivo"}</p>
       <label className="boton boton-suave block cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-acento">
         {elegido || estado ? "Cambiar" : "Elegir"}
-        <input type="file" name={name} accept={accept} aria-label={etiqueta} onChange={elegir} className="sr-only" />
+        <input type="file" accept={accept} aria-label={etiqueta} onChange={elegir} className="sr-only" />
       </label>
     </div>
   );

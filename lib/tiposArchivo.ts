@@ -7,6 +7,7 @@ export const TIPOS = {
   portada: { carpeta: "portadas", fin: "jpg", contenido: "image/jpeg", maximo: 5 * MB, texto: "la portada" },
   mp3: { carpeta: "completos", fin: "mp3", contenido: "audio/mpeg", maximo: 50 * MB, texto: "el MP3 completo" },
   wav: { carpeta: "completos", fin: "wav", contenido: "audio/wav", maximo: 300 * MB, texto: "el WAV" },
+  marca: { carpeta: "completos", fin: "mp3", contenido: "audio/mpeg", maximo: 2 * MB, texto: "la marca de voz" },
 } as const;
 
 export type TipoArchivo = keyof typeof TIPOS;

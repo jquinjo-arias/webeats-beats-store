@@ -1,28 +1,26 @@
+import { leerAudio } from "./audio";
+
 // Trabajo que hace el navegador antes de subir un archivo.
 
 const BARRAS = 90;
 
-// Escucha el MP3 de muestra para saber cuánto dura y qué forma tiene su onda.
-export async function leerOnda(archivo: File) {
-  const contexto = new AudioContext();
-  try {
-    const audio = await contexto.decodeAudioData(await archivo.arrayBuffer());
-    const muestras = audio.getChannelData(0);
-    const paso = muestras.length / BARRAS;
-    const picos = Array.from({ length: BARRAS }, (_, i) => {
-      let pico = 0;
-      for (let j = Math.floor(i * paso); j < Math.floor((i + 1) * paso); j++) pico = Math.max(pico, Math.abs(muestras[j]));
-      return pico;
-    });
-    const maximo = Math.max(...picos) || 1;
-    return {
-      duracion: Number(audio.duration.toFixed(2)),
-      picos: picos.map((pico) => Math.max(6, Math.round((pico / maximo) * 100))),
-    };
-  } finally {
-    contexto.close();
-  }
+// Cuánto dura un audio y qué forma tiene su onda.
+export function ondaDe(audio: AudioBuffer) {
+  const muestras = audio.getChannelData(0);
+  const paso = muestras.length / BARRAS;
+  const picos = Array.from({ length: BARRAS }, (_, i) => {
+    let pico = 0;
+    for (let j = Math.floor(i * paso); j < Math.floor((i + 1) * paso); j++) pico = Math.max(pico, Math.abs(muestras[j]));
+    return pico;
+  });
+  const maximo = Math.max(...picos) || 1;
+  return {
+    duracion: Number(audio.duration.toFixed(2)),
+    picos: picos.map((pico) => Math.max(6, Math.round((pico / maximo) * 100))),
+  };
 }
+
+export const leerOnda = async (archivo: File) => ondaDe(await leerAudio(archivo));
 
 // Recorta la imagen al centro, cuadrada, y la deja en un tamaño liviano.
 export async function recortarPortada(archivo: File) {

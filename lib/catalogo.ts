@@ -21,6 +21,8 @@ const DE_FABRICA = {
   precio_wav: "",
   precio_exclusiva: "",
   combo: "", // "3" es lleva 3 y paga 2
+  marca: "", // el audio de la marca de voz
+  marca_cada: "15", // cada cuántos segundos suena en las muestras
   vendedor: "", // el nombre que sale en los contratos
   contrato_revisado: "", // "si" cuando un abogado ya los revisó
   condiciones_mp3: CONDICIONES.MP3,

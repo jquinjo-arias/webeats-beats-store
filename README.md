@@ -35,6 +35,11 @@ y el panel avisa que no está conectado.
 
 Las condiciones de `lib/contrato.ts` son un borrador. Un abogado debe revisarlas antes de vender.
 
+## Las muestras
+
+Al subir un WAV, el navegador crea el MP3 y la muestra con la marca de voz (`lib/audio.ts`). El MP3 se hace con LAME,
+que tiene licencia LGPL, a través de `wasm-media-encoders`.
+
 ## Cloudflare
 
 - `wrangler.jsonc`: lo que la tienda tiene conectado. El almacén de archivos es un bucket de R2 llamado `mosar-beats`.

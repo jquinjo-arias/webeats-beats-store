@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { borrarArchivos, esPublico } from "@/lib/archivos";
 import { consultar } from "@/lib/base";
 import { LICENCIAS } from "@/lib/beats";
+import { leerAjustes } from "@/lib/catalogo";
 import { crearInvitacion, exigirSesion, quitarPersona, registrar } from "@/lib/cuentas";
 import { leerUno, type BeatPanel } from "@/lib/panel";
 import { anular, completarVentas, marcarPagado, sinVender } from "@/lib/pedidos";
@@ -137,6 +138,17 @@ async function guardarClaves(cambios: [string, string][]) {
     [cambios.map(([clave]) => clave), cambios.map(([, valor]) => valor)],
   );
   actualizarTienda();
+}
+
+// Con la ruta vacía se quita la marca.
+export async function guardarMarca(ruta: string, cada: string): Promise<string | null> {
+  await exigirSesion();
+  if (ruta !== "" && !/^completos\/[0-9a-f-]{36}\.mp3$/.test(String(ruta))) return "Vuelve a elegir el audio.";
+  if (!["10", "15", "20", "30"].includes(cada)) return "Elige cada cuánto suena.";
+  const { marca } = await leerAjustes();
+  await guardarClaves([["marca", ruta], ["marca_cada", cada]]);
+  if (marca && marca !== ruta) await borrarArchivos([marca]);
+  return null;
 }
 
 export async function guardarCombo(_: Resultado, formulario: FormData): Promise<Resultado> {
