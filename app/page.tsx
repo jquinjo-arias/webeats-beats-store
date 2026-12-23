@@ -33,28 +33,31 @@ export default function Home() {
         alTocarCarrito={() => setCarritoAbierto(!carritoAbierto)}
       />
 
-      <header className="mx-auto max-w-5xl px-5 pb-6 pt-8 sm:px-8 md:pt-12">
-        <h1 className="text-balance font-display text-3xl leading-tight sm:text-[2.6rem] ">
+      <header className="contenedor pb-6 pt-8 md:pt-12">
+        <h1 className="text-balance font-display text-3xl leading-tight sm:text-[2.6rem] xl:text-6xl">
           El ritmo que te mueve primero
         </h1>
         <p className="mt-2 text-lg text-hueso-suave">{tienda.descripcion}</p>
       </header>
 
-      <section id="catalogo" aria-label="Catálogo" className="mx-auto max-w-5xl scroll-mt-20 px-5 pb-16 sm:px-8">
-        <ul>
-          {beats.map((beat) => (
-            <FilaBeat
-              key={beat.nombre}
-              beat={beat}
-              sonando={estaSonando(beat)}
-              alReproducir={() => reproductor.alternar(beat)}
-              alVerPrecios={() => setBeatSeleccionado(beat)}
-            />
-          ))}
-        </ul>
-      </section>
+      {/* En pantallas grandes, las licencias van al lado de los beats. */}
+      <div className="contenedor xl:grid xl:grid-cols-[1fr_22rem] xl:items-start xl:gap-12 2xl:grid-cols-[1fr_24rem] 2xl:gap-20">
+        <section id="catalogo" aria-label="Catálogo" className="scroll-mt-20 pb-16">
+          <ul>
+            {beats.map((beat) => (
+              <FilaBeat
+                key={beat.nombre}
+                beat={beat}
+                sonando={estaSonando(beat)}
+                alReproducir={() => reproductor.alternar(beat)}
+                alVerPrecios={() => setBeatSeleccionado(beat)}
+              />
+            ))}
+          </ul>
+        </section>
 
-      <SeccionLicencias />
+        <SeccionLicencias />
+      </div>
       <PiePagina />
 
       {carritoAbierto && (

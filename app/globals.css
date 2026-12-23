@@ -52,3 +52,10 @@ button:not(:disabled) {
     scroll-behavior: auto;
   }
 }
+
+/* El ancho de la página. Los márgenes crecen con la pantalla. */
+@utility contenedor {
+  max-width: 110rem;
+  margin-inline: auto;
+  padding-inline: clamp(1.25rem, 5vw, 5rem);
+}
