@@ -20,7 +20,7 @@ export default function Carrito({ items, total, alQuitar, alCerrar }: Props) {
       className="my-0 ml-auto mr-0 h-dvh max-h-none w-full max-w-md"
     >
       <div className="flex h-full flex-col">
-        <div className="flex items-center justify-between border-b border-white/10 px-6 py-5">
+        <div className="flex items-center justify-between px-6 py-5">
           <h2 id="titulo-carrito" className="text-2xl font-bold">
             Tu carrito
           </h2>
@@ -41,7 +41,7 @@ export default function Carrito({ items, total, alQuitar, alCerrar }: Props) {
                 return (
                   <li
                     key={`${item.nombre}-${item.tipo}`}
-                    className="flex items-center gap-4 border-b border-white/10 py-4"
+                    className="flex items-center gap-4 py-4"
                   >
                     {beat && <Portada tipo={beat.portada} className="w-14" />}
                     <div className="min-w-0 flex-1">
@@ -60,7 +60,7 @@ export default function Carrito({ items, total, alQuitar, alCerrar }: Props) {
                 );
               })}
             </ul>
-            <div className="border-t border-white/10 px-6 py-5">
+            <div className=" px-6 py-5">
               <div className="flex items-baseline justify-between">
                 <span className="text-hueso-suave">Total</span>
                 <span className="text-2xl font-bold tabular-nums">{formatoPrecio(total)}</span>

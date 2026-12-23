@@ -35,13 +35,13 @@ export default function ModalLicencias({ beat, estaEnCarrito, alAgregar, alVerCa
           </button>
         </div>
 
-        <div className="border-t border-white/15">
+        <div className="">
           {beat.licencias.map((licencia) => {
             const agregada = estaEnCarrito(licencia.tipo);
             return (
               <div
                 key={licencia.tipo}
-                className="flex items-center justify-between gap-3 border-b border-white/15 py-3"
+                className="flex items-center justify-between gap-3 py-3"
               >
                 <div>
                   <p className="font-bold">{licencia.tipo}</p>

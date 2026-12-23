@@ -41,7 +41,7 @@ export default function Home() {
       </header>
 
       <section id="catalogo" aria-label="Catálogo" className="mx-auto max-w-5xl scroll-mt-20 px-5 pb-16 sm:px-8">
-        <ul className="border-t border-white/10">
+        <ul>
           {beats.map((beat) => (
             <FilaBeat
               key={beat.nombre}

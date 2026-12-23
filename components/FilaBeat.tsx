@@ -13,7 +13,7 @@ type Props = {
 
 export default function FilaBeat({ beat, sonando, alReproducir, alVerPrecios }: Props) {
   return (
-    <li className="flex items-center gap-3 border-b border-white/10 py-2.5 sm:gap-5">
+    <li className="flex items-center gap-3 py-2.5 sm:gap-5">
       <button
         onClick={alReproducir}
         aria-label={`${sonando ? "Pausar" : "Reproducir"} ${beat.nombre}`}
