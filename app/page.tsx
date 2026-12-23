@@ -34,7 +34,7 @@ export default function Home() {
       />
 
       <header className="mx-auto max-w-5xl px-5 pb-6 pt-8 sm:px-8 md:pt-12">
-        <h1 className="text-balance font-display text-4xl leading-tight sm:text-5xl ">
+        <h1 className="text-balance font-display text-3xl leading-tight sm:text-[2.6rem] ">
           El ritmo que te mueve primero
         </h1>
         <p className="mt-2 text-lg text-hueso-suave">{tienda.descripcion}</p>

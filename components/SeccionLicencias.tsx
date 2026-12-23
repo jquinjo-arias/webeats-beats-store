@@ -9,24 +9,28 @@ const licencias = beats[0].licencias.map(({ tipo, detalle }) => ({
   desde: Math.min(...beats.flatMap((beat) => beat.licencias.filter((l) => l.tipo === tipo).map((l) => l.precio))),
 }));
 
+// Los colores de las portadas, uno por licencia.
+const colores = ["bg-hibisco text-noche", "bg-mango text-noche", "bg-selva text-hueso"];
+
 export default function SeccionLicencias() {
   return (
-    <section id="licencias" className="scroll-mt-16 bg-hueso text-noche">
-      <div className="mx-auto max-w-5xl px-5 py-10 sm:px-8 sm:py-14">
-        <h2 className="font-display text-3xl sm:text-4xl">Licencias</h2>
-        <p className="mt-1">El precio exacto depende del beat.</p>
-        <dl className="mt-7 grid gap-6 sm:grid-cols-3 sm:gap-8">
-          {licencias.map((licencia) => (
-            <div key={licencia.tipo} className="grid grid-cols-[1fr_auto] items-center gap-x-4 sm:block">
-              <dt className="text-xl font-bold leading-tight">{licencia.tipo}</dt>
-              <dd className="row-start-2">{licencia.detalle}</dd>
-              <dd className="row-span-2 row-start-1 font-bold tabular-nums sm:mt-3 sm:text-xl">
-                Desde {formatoPrecio(licencia.desde)}
-              </dd>
+    <section id="licencias" className="mx-auto max-w-5xl scroll-mt-20 px-5 pb-12 sm:px-8">
+      <h2 className="font-display text-2xl sm:text-[1.75rem]">Licencias</h2>
+      <div className="mt-5 grid sm:grid-cols-3">
+        {licencias.map((licencia, i) => (
+          <div
+            key={licencia.tipo}
+            className={`flex flex-wrap items-end justify-between gap-x-3 gap-y-2 p-5 sm:block sm:p-6 ${colores[i % colores.length]}`}
+          >
+            <div>
+              <h3 className="font-display text-2xl leading-tight md:text-[1.75rem]">{licencia.tipo}</h3>
+              <p className="mt-1">{licencia.detalle}</p>
             </div>
-          ))}
-        </dl>
+            <p className="shrink-0 font-bold sm:mt-10 sm:text-xl">Desde {formatoPrecio(licencia.desde)}</p>
+          </div>
+        ))}
       </div>
+      <p className="mt-4 text-hueso-suave">El precio exacto depende del beat.</p>
     </section>
   );
 }

@@ -1,16 +1,15 @@
 import type { Metadata } from "next";
-import { Anton, Barlow } from "next/font/google";
+import { Bowlby_One, Karla } from "next/font/google";
 import { nombreTienda, tienda } from "@/lib/tienda";
 import "./globals.css";
 
-const anton = Anton({
+const bowlby = Bowlby_One({
   weight: "400",
   subsets: ["latin"],
   variable: "--font-display",
 });
 
-const barlow = Barlow({
-  weight: ["500", "700"],
+const karla = Karla({
   subsets: ["latin"],
   variable: "--font-body",
 });
@@ -38,7 +37,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es">
-      <body className={`${anton.variable} ${barlow.variable} antialiased bg-noche text-hueso`}>
+      <body className={`${bowlby.variable} ${karla.variable} antialiased bg-noche text-hueso`}>
         {children}
       </body>
     </html>
