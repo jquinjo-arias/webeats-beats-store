@@ -3,11 +3,11 @@
 import { useState } from "react";
 import BarraReproduccion from "@/components/BarraReproduccion";
 import Carrito from "@/components/Carrito";
+import FilaBeat from "@/components/FilaBeat";
 import Menu from "@/components/Menu";
 import ModalLicencias from "@/components/ModalLicencias";
 import PiePagina from "@/components/PiePagina";
 import SeccionLicencias from "@/components/SeccionLicencias";
-import TarjetaBeat from "@/components/TarjetaBeat";
 import { beats, type Beat } from "@/lib/beats";
 import { tienda } from "@/lib/tienda";
 import { useCarrito } from "@/lib/useCarrito";
@@ -33,17 +33,17 @@ export default function Home() {
         alTocarCarrito={() => setCarritoAbierto(!carritoAbierto)}
       />
 
-      <header className="mx-auto max-w-6xl px-5 pb-8 pt-10 sm:px-8 md:pt-14">
-        <h1 className="text-balance font-display text-4xl leading-tight sm:text-5xl lg:text-6xl">
+      <header className="mx-auto max-w-5xl px-5 pb-6 pt-8 sm:px-8 md:pt-12">
+        <h1 className="text-balance font-display text-4xl leading-tight sm:text-5xl ">
           El ritmo que te mueve primero
         </h1>
         <p className="mt-2 text-lg text-hueso-suave">{tienda.descripcion}</p>
       </header>
 
-      <section id="catalogo" aria-label="Catálogo" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-16 sm:px-8">
-        <ul className="grid gap-5 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-10">
+      <section id="catalogo" aria-label="Catálogo" className="mx-auto max-w-5xl scroll-mt-20 px-5 pb-16 sm:px-8">
+        <ul className="border-t border-white/10">
           {beats.map((beat) => (
-            <TarjetaBeat
+            <FilaBeat
               key={beat.nombre}
               beat={beat}
               sonando={estaSonando(beat)}

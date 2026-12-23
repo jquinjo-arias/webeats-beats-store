@@ -1,46 +1,28 @@
 import { beats } from "@/lib/beats";
 import { formatoPrecio } from "@/lib/tienda";
 
-// Las columnas salen del primer beat: MP3, WAV y Exclusiva.
-const tipos = beats[0].licencias;
+// Los tipos salen del primer beat: MP3, WAV y Exclusiva.
+const licencias = beats[0].licencias.map(({ tipo, detalle }) => ({
+  tipo,
+  detalle,
+  // El precio más bajo de ese tipo entre todos los beats.
+  desde: Math.min(...beats.flatMap((beat) => beat.licencias.filter((l) => l.tipo === tipo).map((l) => l.precio))),
+}));
 
 export default function SeccionLicencias() {
   return (
-    <section id="licencias" className="mx-auto max-w-6xl scroll-mt-20 px-5 pb-16 sm:px-8">
-      <h2 className="mb-4 text-2xl font-bold">Licencias</h2>
-      <table className="w-full table-fixed border-collapse text-left">
-        <caption className="sr-only">Precio de cada beat según su licencia</caption>
-        <thead>
-          <tr className="border-b border-white/25 align-bottom">
-            <th scope="col" className="w-[28%] pb-3 pr-2 md:w-[34%]">
-              <span className="sr-only">Beat</span>
-            </th>
-            {tipos.map((licencia) => (
-              <th key={licencia.tipo} scope="col" className="pb-3 pr-2 align-top font-medium">
-                <span className="block text-[0.9375rem] font-bold md:text-xl">{licencia.tipo}</span>
-                <span className="block text-sm leading-tight text-hueso-suave md:text-base">{licencia.detalle}</span>
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {beats.map((beat) => (
-            <tr key={beat.nombre} className="border-b border-white/10">
-              <th scope="row" className="py-3 pr-2 font-bold leading-tight">
-                {beat.nombre}
-              </th>
-              {tipos.map(({ tipo }) => {
-                const licencia = beat.licencias.find((l) => l.tipo === tipo);
-                return (
-                  <td key={tipo} className="py-3 pr-2 tabular-nums">
-                    {licencia ? formatoPrecio(licencia.precio) : "No disponible"}
-                  </td>
-                );
-              })}
-            </tr>
-          ))}
-        </tbody>
-      </table>
+    <section id="licencias" className="mx-auto max-w-5xl scroll-mt-20 px-5 pb-16 sm:px-8">
+      <h2 className="text-2xl font-bold">Licencias</h2>
+      <p className="mb-3 mt-1 text-hueso-suave">El precio exacto depende del beat.</p>
+      <dl>
+        {licencias.map((licencia) => (
+          <div key={licencia.tipo} className="grid grid-cols-[1fr_auto] items-center gap-x-4 border-b border-white/10 py-3 sm:grid-cols-[10rem_1fr_auto]">
+            <dt className="font-bold">{licencia.tipo}</dt>
+            <dd className="row-start-2 leading-tight text-hueso-suave sm:row-start-1 sm:col-start-2">{licencia.detalle}</dd>
+            <dd className="row-span-2 row-start-1 tabular-nums sm:row-span-1">Desde {formatoPrecio(licencia.desde)}</dd>
+          </div>
+        ))}
+      </dl>
     </section>
   );
 }

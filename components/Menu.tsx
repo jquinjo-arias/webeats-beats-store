@@ -10,7 +10,7 @@ type Props = {
 export default function Menu({ cantidad, carritoAbierto, alTocarCarrito }: Props) {
   return (
     <nav className="sticky top-0 z-40 bg-noche">
-      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
+      <div className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-5 py-4 sm:px-8">
       <a href="#inicio" className="font-display text-xl sm:text-2xl">
         {tienda.nombre}
         <span className="text-acento">{tienda.apellido}</span>

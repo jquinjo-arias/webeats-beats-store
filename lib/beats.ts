@@ -4,7 +4,8 @@ export type Licencia = {
   precio: number;
 };
 
-export type Portada = "luna" | "tambor" | "bocina";
+// Una portada dibujada, o una imagen tuya guardada en public/portadas.
+export type Portada = "luna" | "tambor" | "bocina" | `/portadas/${string}`;
 
 export type Beat = {
   nombre: string;

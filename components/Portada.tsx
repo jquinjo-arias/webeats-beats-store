@@ -1,7 +1,8 @@
+import Image from "next/image";
 import type { Portada as TipoPortada } from "@/lib/beats";
 
-// Portadas dibujadas con los colores de la tienda. Cuando haya portadas
-// reales, este es el único archivo que hay que cambiar por imágenes.
+// Portadas dibujadas con los colores de la tienda, para los beats que
+// todavía no tienen una imagen propia.
 
 function Luna() {
   return (
@@ -61,7 +62,10 @@ const dibujos = { luna: Luna, tambor: Tambor, bocina: Bocina };
 type Props = { tipo: TipoPortada; className?: string };
 
 export default function Portada({ tipo, className = "" }: Props) {
-  const Dibujo = dibujos[tipo];
+  if (tipo.startsWith("/")) {
+    return <Image src={tipo} alt="" width={160} height={160} className={`aspect-square shrink-0 object-cover ${className}`} />;
+  }
+  const Dibujo = dibujos[tipo as keyof typeof dibujos];
   return (
     <svg viewBox="0 0 200 200" aria-hidden="true" className={`aspect-square shrink-0 ${className}`}>
       <Dibujo />
