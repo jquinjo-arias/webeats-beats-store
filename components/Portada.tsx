@@ -56,13 +56,6 @@ function Bocina() {
   );
 }
 
-// Colores de la luz que rodea a cada portada en el inicio.
-export const coloresPortada: Record<TipoPortada, [string, string]> = {
-  luna: ["var(--color-hibisco)", "var(--color-mango)"],
-  tambor: ["var(--color-selva)", "var(--color-mango)"],
-  bocina: ["var(--color-mango)", "var(--color-hibisco)"],
-};
-
 const dibujos = { luna: Luna, tambor: Tambor, bocina: Bocina };
 
 type Props = { tipo: TipoPortada; className?: string };

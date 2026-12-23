@@ -11,20 +11,19 @@ export type Beat = {
   portada: Portada;
   genero: string;
   bpm: number;
-  duracion: string;
   audio: string;
   licencias: Licencia[];
 };
 
 // Los audios son de prueba y están en public/muestras. Para usar los reales,
 // pon ahí el MP3 de muestra (nunca el archivo completo) y cambia la ruta.
+// La onda y la duración se calculan solas al correr npm run dev.
 export const beats: Beat[] = [
   {
     nombre: "Perreo Nocturno",
     portada: "luna",
     genero: "Reggaeton",
     bpm: 96,
-    duracion: "0:30",
     audio: "/muestras/perreo-nocturno.mp3",
     licencias: [
       { tipo: "MP3", detalle: "Hasta 1M streams", precio: 29.99 },
@@ -37,7 +36,6 @@ export const beats: Beat[] = [
     portada: "tambor",
     genero: "Afrobeat",
     bpm: 104,
-    duracion: "0:30",
     audio: "/muestras/tambo.mp3",
     licencias: [
       { tipo: "MP3", detalle: "Hasta 1M streams", precio: 24.99 },
@@ -50,7 +48,6 @@ export const beats: Beat[] = [
     portada: "bocina",
     genero: "Dembow",
     bpm: 110,
-    duracion: "0:30",
     audio: "/muestras/dembow-sucio.mp3",
     licencias: [
       { tipo: "MP3", detalle: "Hasta 1M streams", precio: 34.99 },
@@ -59,9 +56,6 @@ export const beats: Beat[] = [
     ],
   },
 ];
-
-// El beat que sale en grande al inicio de la página.
-export const beatDestacado = beats[0];
 
 export function precioDesde(beat: Beat) {
   return Math.min(...beat.licencias.map((licencia) => licencia.precio));

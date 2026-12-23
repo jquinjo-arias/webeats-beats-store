@@ -52,23 +52,6 @@ export function IconoVolumen(props: Props) {
   );
 }
 
-export function IconoCarrito(props: Props) {
-  return (
-    <Icono {...props}>
-      <path
-        d="M2.5 4h2.6l2.4 11h10.6l2.4-8H6"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-      <circle cx="9" cy="19.5" r="1.7" />
-      <circle cx="17" cy="19.5" r="1.7" />
-    </Icono>
-  );
-}
-
 export function IconoCerrar(props: Props) {
   return (
     <Icono {...props}>
