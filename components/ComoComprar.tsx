@@ -11,12 +11,12 @@ export default function ComoComprar() {
       <div className="relative overflow-hidden rounded-2xl max-md:aspect-[3/2]">
         {/* eslint-disable-next-line @next/next/no-img-element -- ya viene en sus dos tamaños */}
         <img
-          src="/fotos/pico-cerca-1400.webp"
-          srcSet="/fotos/pico-cerca-700.webp 700w, /fotos/pico-cerca-1400.webp 1400w"
+          src="/fotos/consola-1300.webp"
+          srcSet="/fotos/consola-700.webp 700w, /fotos/consola-1300.webp 1300w"
           sizes="(min-width: 768px) 46vw, 92vw"
           alt=""
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-center"
+          className="absolute inset-0 h-full w-full object-cover object-[36%_50%]"
         />
       </div>
       <div className="md:py-6">

@@ -368,14 +368,12 @@ dialog[open] {
    el resto de la página. */
 .sombra-entrada {
   background:
-    linear-gradient(to top, var(--color-noche), transparent 6rem),
-    linear-gradient(rgb(40 4 18 / 0.75), rgb(40 4 18 / 0.35) 20rem, transparent 28rem);
+    linear-gradient(to top, var(--color-noche) 4rem, rgb(18 14 15 / 0.7) 36%, transparent 68%),
+    linear-gradient(rgb(18 14 15 / 0.7), transparent 8rem);
 }
-@media (min-width: 60rem) {
+@media (min-width: 48rem) {
   .sombra-entrada {
-    background:
-      linear-gradient(to top, var(--color-noche), transparent 7rem),
-      linear-gradient(to right, rgb(40 4 18 / 0.72), rgb(40 4 18 / 0.4) 38%, transparent 58%);
+    background: linear-gradient(to top, var(--color-noche) 4rem, rgb(18 14 15 / 0.66) 38%, transparent 70%);
   }
 }
 
