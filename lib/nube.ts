@@ -28,8 +28,9 @@ export async function leerPublico(ruta: string): Promise<ArrayBuffer | null> {
   const publicos = nube()?.env.ASSETS;
   if (publicos) {
     const respuesta = await publicos.fetch(`https://tienda${ruta}`);
-    return respuesta.ok ? respuesta.arrayBuffer() : null;
+    if (respuesta.ok) return respuesta.arrayBuffer();
   }
+  // En tu computador los archivos están en el disco.
   const datos = await readFile(join(process.cwd(), "public", ruta)).catch(() => null);
   return datos && new Uint8Array(datos).buffer;
 }

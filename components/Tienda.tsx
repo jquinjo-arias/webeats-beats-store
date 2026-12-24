@@ -65,9 +65,9 @@ export default function Tienda({ beats, whatsapp, combo, children }: Props) {
         abrirCarrito,
       }}
     >
+      <Menu carritoAbierto={carritoAbierto} />
       {/* El espacio de abajo evita que la barra de reproducción tape contenido. */}
-      <div className={beatActual ? "pb-36 md:pb-28" : ""}>
-        <Menu cantidad={carrito.items.length} carritoAbierto={carritoAbierto} alTocarCarrito={abrirCarrito} />
+      <div className={`al-lado-del-menu ${beatActual ? "pb-36 md:pb-28" : ""}`}>
         {children}
         <PiePagina whatsapp={whatsapp} />
       </div>

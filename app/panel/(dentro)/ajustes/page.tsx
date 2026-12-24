@@ -1,3 +1,4 @@
+import Encabezado from "@/components/panel/Encabezado";
 import FormularioAjustes from "@/components/panel/FormularioAjustes";
 import MarcaDeVoz from "@/components/panel/MarcaDeVoz";
 import { leerAjustes } from "@/lib/catalogo";
@@ -8,7 +9,7 @@ export default async function PaginaAjustes() {
   const ajustes = await leerAjustes();
   return (
     <>
-      <h1 className="mb-6 font-display text-3xl">Ajustes</h1>
+      <Encabezado titulo="Ajustes" />
       <FormularioAjustes ajustes={ajustes} />
       <MarcaDeVoz marca={ajustes.marca} cada={ajustes.marca_cada} />
     </>

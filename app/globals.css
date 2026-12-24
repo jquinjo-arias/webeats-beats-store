@@ -6,6 +6,7 @@
   --color-acento: #ffb627;
 
   --color-noche: #120e0f;
+  --color-lateral: #0a0708;
   --color-mango: #ffb627;
   --color-hibisco: #ff3d69;
   --color-selva: #0f6e56;
@@ -13,6 +14,28 @@
   --color-tarjeta-clara: #2c2526;
   --color-hueso: #f6f1ea;
   --color-hueso-suave: #b5aba8;
+  --color-hover: #3b3233;
+
+  /* Las tablas anchas esperan un poco más, porque el menú ocupa lugar. */
+  --breakpoint-lg: 68rem;
+}
+
+/* Lo que mide el menú de al lado. En celular se abre encima de la página. */
+:root {
+  --lateral: 0rem;
+}
+@media (min-width: 48rem) {
+  :root {
+    --lateral: 5.75rem;
+  }
+}
+@media (min-width: 80rem) {
+  :root {
+    --lateral: 15rem;
+  }
+}
+.al-lado-del-menu {
+  padding-left: var(--lateral);
 }
 
 body {
@@ -24,7 +47,12 @@ body {
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
-  scroll-padding-top: 5.5rem; /* lo que mide el menú, que siempre está arriba */
+  scroll-padding-top: 4rem; /* lo que mide la franja de arriba en celular */
+}
+@media (min-width: 48rem) {
+  html {
+    scroll-padding-top: 0;
+  }
 }
 
 button:not(:disabled) {
@@ -57,7 +85,7 @@ button:not(:disabled) {
 @utility contenedor {
   max-width: 110rem;
   margin-inline: auto;
-  padding-inline: clamp(1.25rem, 5vw, 5rem);
+  padding-inline: clamp(1.25rem, 4vw, 4.5rem);
 }
 
 /* Títulos: la misma letra, ancha y gruesa. */
@@ -67,7 +95,7 @@ button:not(:disabled) {
   letter-spacing: -0.025em;
 }
 
-/* El menú empieza transparente sobre la portada y se vuelve sólido al bajar.
+/* La franja de arriba en celular empieza transparente sobre la portada y se vuelve sólida al bajar.
    Lo hace el navegador con el desplazamiento, sin JavaScript. Los que no lo
    conocen muestran siempre el fondo sólido. */
 .menu {
@@ -118,8 +146,33 @@ button:not(:disabled) {
   color: var(--color-hueso);
 
   &:hover:not(:disabled) {
-    background: #3b3233;
+    background: var(--color-hover);
   }
+}
+
+/* Los botones del menú: ícono y nombre en fila, o uno sobre otro en tablet. */
+@utility boton-lateral {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  border-radius: 0.625rem;
+  padding: 0.5625rem 0.75rem;
+  font-weight: 600;
+  transition: background-color 150ms, color 150ms, filter 150ms;
+
+  @media (min-width: 48rem) and (max-width: 79.99rem) {
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.125rem;
+    text-align: center;
+    font-size: 0.75rem;
+    line-height: 1.15;
+  }
+}
+
+.sin-barra {
+  scrollbar-width: none;
 }
 
 /* Campos para escribir y elegir. */
@@ -136,7 +189,7 @@ button:not(:disabled) {
     color: var(--color-hueso-suave);
   }
   &:hover {
-    background: #3b3233;
+    background: var(--color-hover);
   }
 }
 
@@ -241,6 +294,17 @@ button:not(:disabled) {
   }
 }
 
+/* El carrito se abre del lado de su botón: a la derecha en celular y a la
+   izquierda cuando el menú está a la vista. */
+.del-lado-del-carrito {
+  margin-inline: auto 0;
+}
+@media (min-width: 48rem) {
+  .del-lado-del-carrito {
+    margin-inline: 0 auto;
+  }
+}
+
 /* Las ventanas entran con un movimiento corto. */
 dialog[open] {
   transition: opacity 200ms, translate 250ms cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -250,8 +314,16 @@ dialog[open] {
     opacity: 0;
     translate: 0 0.75rem;
   }
-  dialog[open].desde-la-derecha {
+  dialog[open].desde-la-izquierda {
+    translate: -3rem 0;
+  }
+  dialog[open].del-lado-del-carrito {
     translate: 3rem 0;
+  }
+  @media (min-width: 48rem) {
+    dialog[open].del-lado-del-carrito {
+      translate: -3rem 0;
+    }
   }
 }
 
@@ -296,14 +368,14 @@ dialog[open] {
    el resto de la página. */
 .sombra-entrada {
   background:
-    linear-gradient(to top, var(--color-noche) 1rem, rgb(18 14 15 / 0.75) 5rem, transparent 12rem),
-    linear-gradient(rgb(18 4 7 / 0.55), transparent 24rem);
+    linear-gradient(to top, var(--color-noche), transparent 6rem),
+    linear-gradient(rgb(40 4 18 / 0.75), rgb(40 4 18 / 0.35) 20rem, transparent 28rem);
 }
-@media (min-width: 600px) {
+@media (min-width: 60rem) {
   .sombra-entrada {
     background:
-      linear-gradient(to top, var(--color-noche), transparent 9rem),
-      linear-gradient(to right, rgb(18 4 7 / 0.5), transparent 62%);
+      linear-gradient(to top, var(--color-noche), transparent 7rem),
+      linear-gradient(to right, rgb(40 4 18 / 0.72), rgb(40 4 18 / 0.4) 38%, transparent 58%);
   }
 }
 
@@ -323,7 +395,7 @@ dialog[open] {
       grid-template-columns: auto minmax(0, 1fr) auto auto;
     }
   }
-  @media (min-width: 64rem) {
+  @media (min-width: 68rem) {
     .columnas {
       grid-template-columns: 4.75rem minmax(0, 15rem) minmax(0, 1fr) 2.5rem 5.5rem 3.75rem 2.5rem 10rem;
     }

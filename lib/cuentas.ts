@@ -10,7 +10,8 @@ import { tienda } from "./tienda";
 
 export const panelListo = hayBase && Boolean(process.env.BETTER_AUTH_SECRET);
 
-const hostDePrueba = process.env.NODE_ENV === "development" ? "localhost:*" : process.env.HOST_DE_PRUEBA;
+// VERCEL_BRANCH_URL la pone Vercel: es el enlace de prueba de cada rama.
+const hostDePrueba = process.env.NODE_ENV === "development" ? "localhost:*" : (process.env.HOST_DE_PRUEBA ?? process.env.VERCEL_BRANCH_URL);
 
 function crear() {
   return betterAuth({
@@ -18,7 +19,7 @@ function crear() {
     database: { connect: () => conexion().connect() } as Pool,
     secret: process.env.BETTER_AUTH_SECRET,
     // Direcciones desde las que se puede entrar: la oficial y, solo mientras
-    // se prueba, la que diga HOST_DE_PRUEBA.
+    // se prueba, la de prueba.
     baseURL: { allowedHosts: [new URL(tienda.url).host, ...(hostDePrueba ? [hostDePrueba] : [])] },
     // Nadie puede registrarse por su cuenta: solo con una invitación.
     emailAndPassword: { enabled: true, disableSignUp: true, minPasswordLength: 10 },

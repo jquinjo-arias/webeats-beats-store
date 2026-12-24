@@ -27,7 +27,7 @@ export default function BarraReproduccion(props: Props) {
       aria-label="Reproductor"
       className="fixed inset-x-0 bottom-0 z-40 bg-tarjeta shadow-[0_-12px_32px_rgb(0_0_0/0.35)] pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3"
     >
-      <div className="contenedor grid grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 md:grid-cols-[1fr_1.6fr_1fr]">
+      <div className="grid px-4 sm:px-5 grid-cols-[1fr_auto] items-center gap-x-4 gap-y-2 md:grid-cols-[1fr_1.6fr_1fr]">
         <div className="flex min-w-0 items-center gap-3">
           <Portada tipo={beat.portada} className="w-12 rounded-lg" />
           <div className="min-w-0">

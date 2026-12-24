@@ -7,7 +7,9 @@ export default async function LayoutDentro({ children }: LayoutProps<"/panel">) 
   return (
     <>
       <MenuPanel nombre={user.name} pendientes={await contarPendientes()} />
-      <main className="mx-auto max-w-4xl px-5 pb-20 pt-6 sm:pt-10">{children}</main>
+      <main className="al-lado-del-menu">
+        <div className="contenedor max-w-6xl pb-20 pt-6 md:pt-10">{children}</div>
+      </main>
     </>
   );
 }

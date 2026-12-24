@@ -1,6 +1,8 @@
 import BotonConfirmar from "@/components/panel/BotonConfirmar";
+import Encabezado from "@/components/panel/Encabezado";
 import FormularioCombo from "@/components/panel/FormularioCombo";
 import FormularioCupon from "@/components/panel/FormularioCupon";
+import Seccion from "@/components/panel/Seccion";
 import { consultar } from "@/lib/base";
 import { leerAjustes } from "@/lib/catalogo";
 import { exigirSesion } from "@/lib/cuentas";
@@ -26,33 +28,37 @@ export default async function PaginaOfertas() {
   ]);
   return (
     <>
-      <h1 className="font-display text-3xl">Ofertas</h1>
-      <p className="mt-2 text-hueso-suave">
-        Valen para licencias MP3 y WAV, no para exclusivas. Si alguien tiene combo y cupón, se aplica solo el que más descuento le dé.
-      </p>
-      <h2 className="mb-3 mt-8 text-xl font-bold">Combo</h2>
-      <FormularioCombo inicial={combo} />
-      <h2 className="mb-3 mt-10 text-xl font-bold">Cupones</h2>
-      {cupones.length > 0 && (
-        <ul className="mb-5">
-          {cupones.map((cupon) => (
-            <li key={cupon.codigo} className="flex items-center justify-between gap-4 py-2.5">
-              <div className="min-w-0">
-                <p className="break-all font-bold">{cupon.codigo}</p>
-                <p className="text-[0.9375rem] text-hueso-suave">{detalle(cupon)}</p>
-              </div>
-              <BotonConfirmar
-                texto="Quitar"
-                ocupado="Quitando"
-                titulo={`¿Quitar ${cupon.codigo}?`}
-                explicacion="Nadie más podrá usarlo. Los pedidos que ya lo tienen conservan su descuento."
-                alConfirmar={quitarCupon.bind(null, cupon.codigo)}
-              />
-            </li>
-          ))}
-        </ul>
-      )}
-      <FormularioCupon />
+      <Encabezado
+        titulo="Ofertas"
+        texto="Valen para licencias MP3 y WAV, no para exclusivas. Si alguien tiene combo y cupón, se aplica solo el que más descuento le dé."
+      />
+      <div className="space-y-8 lg:space-y-10">
+        <Seccion id="combo" titulo="Combo" texto="Se aplica solo cuando el carrito llega a esa cantidad.">
+          <FormularioCombo inicial={combo} />
+        </Seccion>
+        <Seccion id="cupones" titulo="Cupones" texto="Códigos que el comprador escribe al hacer su pedido.">
+          {cupones.length > 0 && (
+            <ul className="mb-5">
+              {cupones.map((cupon) => (
+                <li key={cupon.codigo} className="flex items-center justify-between gap-4 py-2.5">
+                  <div className="min-w-0">
+                    <p className="break-all font-bold">{cupon.codigo}</p>
+                    <p className="text-[0.9375rem] text-hueso-suave">{detalle(cupon)}</p>
+                  </div>
+                  <BotonConfirmar
+                    texto="Quitar"
+                    ocupado="Quitando"
+                    titulo={`¿Quitar ${cupon.codigo}?`}
+                    explicacion="Nadie más podrá usarlo. Los pedidos que ya lo tienen conservan su descuento."
+                    alConfirmar={quitarCupon.bind(null, cupon.codigo)}
+                  />
+                </li>
+              ))}
+            </ul>
+          )}
+          <FormularioCupon />
+        </Seccion>
+      </div>
     </>
   );
 }

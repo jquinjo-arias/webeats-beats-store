@@ -1,4 +1,5 @@
 import BotonConfirmar from "@/components/panel/BotonConfirmar";
+import Encabezado from "@/components/panel/Encabezado";
 import { consultar } from "@/lib/base";
 import { exigirSesion } from "@/lib/cuentas";
 import { formatoFecha } from "@/lib/tienda";
@@ -16,17 +17,16 @@ export default async function PaginaContactos() {
   ]);
   return (
     <>
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl">Contactos</h1>
+      <Encabezado
+        titulo="Contactos"
+        texto="Quienes dejaron su correo por un beat gratis y aceptaron recibir novedades. Si alguien pide que lo borres, bórralo aquí y también de donde hayas copiado la lista."
+      >
         {total > 0 && <a href="/panel/contactos/csv" className="boton">Descargar lista</a>}
-      </div>
-      <p className="mt-2 text-hueso-suave">
-        Quienes dejaron su correo por un beat gratis y aceptaron recibir novedades. Si alguien pide que lo borres, bórralo aquí y también de donde hayas copiado la lista.
-      </p>
+      </Encabezado>
       {total === 0 ? (
-        <p className="mt-8 text-lg">Todavía no hay contactos. Abre un beat y activa “Regalar el MP3 completo” para empezar.</p>
+        <p className="text-lg">Todavía no hay contactos. Abre un beat y activa “Regalar el MP3 completo” para empezar.</p>
       ) : (
-        <ul className="mt-5">
+        <ul>
           {contactos.map(({ correo, beat, creado }) => (
             <li key={correo} className="flex items-center justify-between gap-4 py-2.5">
               <div className="min-w-0">

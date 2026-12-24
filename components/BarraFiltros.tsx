@@ -1,16 +1,16 @@
 "use client";
 
 import { useState } from "react";
-import { sinFiltros, type Filtros } from "@/lib/filtros";
+import type { Filtros } from "@/lib/filtros";
 import FiltroBpm from "./FiltroBpm";
-import { IconoBuscar, IconoCorazon } from "./Iconos";
+import { IconoBuscar } from "./Iconos";
 import Lista from "./Lista";
 import { useTienda } from "./Tienda";
 
 const unicos = (valores: string[]) => [...new Set(valores)].sort((a, b) => a.localeCompare(b, "es"));
 
 export default function BarraFiltros({ cantidad }: { cantidad: number }) {
-  const { beats, filtros, cambiarFiltros, favoritos } = useTienda();
+  const { beats, filtros, cambiarFiltros } = useTienda();
   const [abiertos, setAbiertos] = useState(false); // solo cuenta en celular
   const puestos = [filtros.genero, filtros.tonalidad, filtros.bpm].filter(Boolean).length;
   // Las opciones salen del catálogo: si entra un género nuevo, aparece solo.
@@ -31,15 +31,6 @@ export default function BarraFiltros({ cantidad }: { cantidad: number }) {
       </div>
       <button onClick={() => setAbiertos(!abiertos)} aria-expanded={abiertos} className="campo font-bold md:hidden">
         Filtros{puestos > 0 && ` (${puestos})`}
-      </button>
-      <button
-        onClick={() => cambiarFiltros({ soloFavoritos: !filtros.soloFavoritos })}
-        aria-pressed={filtros.soloFavoritos}
-        aria-label={`Ver solo favoritos, ${favoritos.ids.length} guardados`}
-        className={`campo flex items-center gap-2 font-bold lg:order-last ${filtros.soloFavoritos ? "campo-puesto" : ""}`}
-      >
-        <IconoCorazon lleno={filtros.soloFavoritos} />
-        {favoritos.ids.length}
       </button>
 
       <div className={`${abiertos ? "grid" : "hidden"} w-full grid-cols-2 gap-2 md:flex md:w-auto`}>
@@ -71,7 +62,7 @@ export default function BarraFiltros({ cantidad }: { cantidad: number }) {
         />
         {puestos > 0 && (
           <button
-            onClick={() => cambiarFiltros({ ...sinFiltros, texto: filtros.texto, orden: filtros.orden })}
+            onClick={() => cambiarFiltros({ genero: "", tonalidad: "", bpm: null })}
             className="col-span-2 h-11 px-2 text-hueso-suave underline underline-offset-4 hover:text-hueso"
           >
             Quitar filtros

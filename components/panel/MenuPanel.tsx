@@ -1,18 +1,29 @@
 "use client";
 
-import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { tienda } from "@/lib/tienda";
+import {
+  IconoAjustes,
+  IconoContactos,
+  IconoEstadisticas,
+  IconoNota,
+  IconoOfertas,
+  IconoPedidos,
+  IconoPersonas,
+  IconoSalir,
+  IconoTienda,
+} from "../Iconos";
+import Lateral, { BotonLateral } from "../Lateral";
 
 const enlaces = [
-  ["/panel", "Beats"],
-  ["/panel/pedidos", "Pedidos"],
-  ["/panel/ofertas", "Ofertas"],
-  ["/panel/contactos", "Contactos"],
-  ["/panel/estadisticas", "Estadísticas"],
-  ["/panel/ajustes", "Ajustes"],
-  ["/panel/personas", "Personas"],
-];
+  ["/panel", "Beats", IconoNota],
+  ["/panel/pedidos", "Pedidos", IconoPedidos],
+  ["/panel/ofertas", "Ofertas", IconoOfertas],
+  ["/panel/contactos", "Contactos", IconoContactos],
+  ["/panel/estadisticas", "Estadísticas", IconoEstadisticas],
+  ["/panel/ajustes", "Ajustes", IconoAjustes],
+  ["/panel/personas", "Personas", IconoPersonas],
+  ["/", "Ver la tienda", IconoTienda],
+] as const;
 
 export default function MenuPanel({ nombre, pendientes }: { nombre: string; pendientes: number }) {
   const ruta = usePathname();
@@ -24,38 +35,35 @@ export default function MenuPanel({ nombre, pendientes }: { nombre: string; pend
     router.refresh(); // olvida las páginas del panel ya cargadas
   }
 
+  const estaEn = (destino: string) =>
+    destino === "/panel" ? ruta === destino || ruta.startsWith("/panel/beats") : destino !== "/" && ruta.startsWith(destino);
+
   return (
-    <header className="bg-tarjeta">
-      <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 gap-y-1 px-5 py-3">
-        <Link href="/" prefetch={false} className="py-1 font-display text-lg">
-          {tienda.nombre}
-          <span className="text-acento">{tienda.apellido}</span>
-        </Link>
-        <button onClick={salir} title={nombre} className="py-1 text-hueso-suave hover:text-hueso">
-          Salir
-        </button>
-        <nav aria-label="Panel" className="-mx-3 flex w-full flex-wrap">
-          {enlaces.map(([destino, texto]) => {
-            const aqui = destino === "/panel" ? ruta === "/panel" || ruta.startsWith("/panel/beats") : ruta.startsWith(destino);
-            return (
-              <Link
-                key={destino}
-                href={destino}
-                aria-current={aqui ? "page" : undefined}
-                className={`rounded-lg px-3 py-1.5 font-bold ${aqui ? "bg-tarjeta-clara text-hueso" : "text-hueso-suave hover:text-hueso"}`}
-              >
-                {texto}
-                {destino === "/panel/pedidos" && pendientes > 0 && (
-                  <span className="ml-1.5 rounded-full bg-acento px-2 py-0.5 text-sm text-noche">
-                    {pendientes}
-                    <span className="sr-only"> pendientes</span>
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-      </div>
-    </header>
+    <Lateral
+      etiqueta="Panel"
+      pie={
+        <>
+          <p className="truncate px-3 pb-1 text-[0.9375rem] text-hueso-suave md:max-xl:hidden">{nombre}</p>
+          <button onClick={salir} className="boton-lateral w-full text-hueso-suave hover:bg-tarjeta hover:text-hueso">
+            <IconoSalir className="h-6 w-6 shrink-0" />
+            Salir
+          </button>
+        </>
+      }
+    >
+      {enlaces.map(([destino, texto, icono]) => (
+        <BotonLateral
+          key={destino}
+          href={destino}
+          texto={texto}
+          icono={icono}
+          aqui={estaEn(destino)}
+          cantidad={destino === "/panel/pedidos" ? pendientes : 0}
+          avisar
+          prefetch={destino === "/" ? false : undefined}
+          aparte={destino === "/panel/ajustes"}
+        />
+      ))}
+    </Lateral>
   );
 }

@@ -1,4 +1,5 @@
 import Columnas from "@/components/panel/Columnas";
+import Encabezado from "@/components/panel/Encabezado";
 import Pestanas from "@/components/panel/Pestanas";
 import { exigirSesion } from "@/lib/cuentas";
 import { leerEstadisticas, PERIODOS } from "@/lib/estadisticas";
@@ -10,13 +11,12 @@ export default async function PaginaEstadisticas({ searchParams }: PageProps<"/p
   const { puntos, beats, pedidos, correos, semanal } = await leerEstadisticas(dias);
   return (
     <>
-      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-3xl">Estadísticas</h1>
+      <Encabezado titulo="Estadísticas">
         <Pestanas
           etiqueta="Periodo"
           opciones={PERIODOS.map((n) => ({ ruta: `/panel/estadisticas?dias=${n}`, texto: `${n} días`, aqui: n === dias }))}
         />
-      </div>
+      </Encabezado>
       <div className="grid items-start gap-4 md:grid-cols-2">
         <Columnas titulo="Ventas en pesos" datos={puntos.map(({ dia, dinero }) => ({ dia, valor: dinero }))} dinero semanal={semanal} />
         <Columnas titulo="Escuchas" datos={puntos.map(({ dia, escuchas }) => ({ dia, valor: escuchas }))} semanal={semanal} />

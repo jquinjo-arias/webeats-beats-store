@@ -23,7 +23,7 @@ export default function SeccionLicencias({ beats, combo }: { beats: Beat[]; comb
         Cada beat se vende con una licencia: qué archivos recibes y hasta dónde puedes llevar tu canción.
       </p>
 
-      <div className="mt-8 grid gap-3 md:auto-cols-fr md:grid-flow-col md:grid-cols-[7rem] md:grid-rows-[3.5rem_repeat(4,auto)] md:gap-x-0 md:gap-y-5 md:overflow-hidden md:rounded-2xl md:bg-tarjeta md:p-8 lg:grid-cols-[11rem]">
+      <div className="mt-8 grid gap-3 md:auto-cols-fr md:grid-flow-col md:grid-cols-[6rem] md:grid-rows-[3.5rem_repeat(4,auto)] md:gap-x-0 md:gap-y-5 md:overflow-hidden md:rounded-2xl md:bg-tarjeta md:p-6 lg:p-8 lg:grid-cols-[11rem]">
         <div aria-hidden="true" className="hidden text-hueso-suave md:row-span-5 md:grid md:grid-rows-subgrid">
           <span />
           {datos.map((dato) => (

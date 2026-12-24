@@ -35,7 +35,7 @@ export default async function PaginaPedidoPanel({ params }: PageProps<"/panel/pe
       <Link href={`/panel/pedidos?estado=${pedido.estado}`} className="text-hueso-suave hover:text-hueso">
         Volver a pedidos
       </Link>
-      <h1 className="mt-2 font-display text-3xl">Pedido {pedido.numero}</h1>
+      <h1 className="mt-2 font-display text-3xl leading-tight sm:text-[2.6rem]">Pedido {pedido.numero}</h1>
       <p className="mt-1 text-lg text-hueso-suave">
         {pendiente && `Pendiente de pago desde el ${formatoFecha(pedido.creado)}`}
         {pedido.estado === "pagado" && `Pagado el ${formatoFecha(pedido.pagado!)}`}

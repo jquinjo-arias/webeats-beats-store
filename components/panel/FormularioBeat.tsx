@@ -15,6 +15,8 @@ import Portada from "../Portada";
 import BotonConfirmar from "./BotonConfirmar";
 import Campo from "./Campo";
 import CampoPrecio from "./CampoPrecio";
+import Encabezado from "./Encabezado";
+import Seccion from "./Seccion";
 
 type Props = {
   beat?: BeatPanel; // sin beat, es uno nuevo
@@ -98,9 +100,11 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
       let audio = beat?.audio ?? "";
       if (sonido) {
         setAvance("Leyendo la muestra");
-        onda = sonido.onda ?? (await leerOnda(sonido.archivo).catch(() => {
-          throw new Aviso("No se pudo leer el MP3 de muestra. Prueba con otro archivo.");
-        }));
+        onda =
+          sonido.onda ??
+          (await leerOnda(sonido.archivo).catch(() => {
+            throw new Aviso("No se pudo leer el MP3 de muestra. Prueba con otro archivo.");
+          }));
         audio = await subir("muestra", sonido.archivo);
       }
       const mp3 = completos.mp3 ?? solo.mp3;
@@ -135,8 +139,7 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
 
   return (
     <form onSubmit={guardar}>
-      <div className="mb-7 flex items-center justify-between gap-4">
-        <h1 className="font-display text-3xl">{beat ? beat.nombre : "Subir beat"}</h1>
+      <Encabezado titulo={beat ? beat.nombre : "Subir beat"}>
         {beat && (
           <BotonConfirmar
             texto="Borrar"
@@ -145,70 +148,71 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
             alConfirmar={() => eliminarBeat(beat.id)}
           />
         )}
-      </div>
+      </Encabezado>
 
-      <fieldset disabled={ocupado} className="space-y-10 disabled:opacity-60">
-        <div className="grid gap-x-8 gap-y-7 sm:grid-cols-[13rem_1fr]">
-          <fieldset>
-            <legend className="mb-1.5 font-bold">Portada</legend>
-            {foto ? (
-              // eslint-disable-next-line @next/next/no-img-element -- es una vista previa que solo existe en este navegador
-              <img src={foto.vista} alt="" className="aspect-square w-52 rounded-2xl object-cover" />
-            ) : (
-              <Portada tipo={portada} grande className="w-52 rounded-2xl" />
-            )}
-            <label className="boton boton-suave mt-3 block w-52 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-acento">
-              Elegir imagen
-              <input type="file" accept="image/*" onChange={(e) => elegirFoto(e.target.files?.[0])} className="sr-only" />
-            </label>
-            <div className="mt-3 flex gap-2">
-              {DIBUJOS.map((dibujo, i) => (
-                <button
-                  key={dibujo}
-                  type="button"
-                  aria-label={`Usar el dibujo ${i + 1}`}
-                  aria-pressed={!foto && portada === dibujo}
-                  onClick={() => {
-                    setFoto(null);
-                    setPortada(dibujo);
-                  }}
-                  className="overflow-hidden rounded-lg aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-acento"
-                >
-                  <Portada tipo={dibujo} className="w-12" />
-                </button>
-              ))}
-            </div>
-          </fieldset>
-
-          <div className="grid content-start gap-5 sm:grid-cols-2">
-            <Campo etiqueta="Nombre" name="nombre" defaultValue={beat?.nombre} maxLength={80} required className="sm:col-span-2" />
-            <Campo etiqueta="Género" name="genero" list="generos" defaultValue={beat?.genero} maxLength={40} autoComplete="off" required />
-            <datalist id="generos">
-              {generos.map((genero) => (
-                <option key={genero} value={genero} />
-              ))}
-            </datalist>
-            <Campo etiqueta="BPM" name="bpm" type="number" min={40} max={250} defaultValue={beat?.bpm} required />
-            <label className="block sm:col-span-2">
-              <span className="mb-1.5 block font-bold">Tonalidad</span>
-              <select name="tonalidad" defaultValue={beat?.tonalidad ?? ""} required className="campo lista w-full">
-                <option value="" disabled>
-                  Elegir
-                </option>
-                {TONALIDADES.map((tonalidad) => (
-                  <option key={tonalidad}>{tonalidad}</option>
+      <fieldset disabled={ocupado} className="space-y-8 disabled:opacity-60 lg:space-y-10">
+        <Seccion id="datos" titulo="Datos" texto="Lo que se ve en el catálogo y lo que usan los filtros.">
+          <div className="grid gap-x-8 gap-y-7 sm:grid-cols-[13rem_1fr]">
+            <fieldset>
+              <legend className="mb-1.5 font-bold">Portada</legend>
+              {foto ? (
+                // eslint-disable-next-line @next/next/no-img-element -- es una vista previa que solo existe en este navegador
+                <img src={foto.vista} alt="" className="aspect-square w-52 rounded-2xl object-cover" />
+              ) : (
+                <Portada tipo={portada} grande className="w-52 rounded-2xl" />
+              )}
+              <label className="boton boton-suave mt-3 block w-52 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-acento">
+                Elegir imagen
+                <input type="file" accept="image/*" onChange={(e) => elegirFoto(e.target.files?.[0])} className="sr-only" />
+              </label>
+              <div className="mt-3 flex gap-2">
+                {DIBUJOS.map((dibujo, i) => (
+                  <button
+                    key={dibujo}
+                    type="button"
+                    aria-label={`Usar el dibujo ${i + 1}`}
+                    aria-pressed={!foto && portada === dibujo}
+                    onClick={() => {
+                      setFoto(null);
+                      setPortada(dibujo);
+                    }}
+                    className="overflow-hidden rounded-lg aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-acento"
+                  >
+                    <Portada tipo={dibujo} className="w-12" />
+                  </button>
                 ))}
-              </select>
-            </label>
-          </div>
-        </div>
+              </div>
+            </fieldset>
 
-        <section aria-labelledby="titulo-archivos">
-          <h2 id="titulo-archivos" className="text-xl font-bold">
-            Archivos
-          </h2>
-          <p className="mb-4 mt-1 text-hueso-suave">
-            {hayMarca ? (
+            <div className="grid content-start gap-5 sm:grid-cols-2">
+              <Campo etiqueta="Nombre" name="nombre" defaultValue={beat?.nombre} maxLength={80} required className="sm:col-span-2" />
+              <Campo etiqueta="Género" name="genero" list="generos" defaultValue={beat?.genero} maxLength={40} autoComplete="off" required />
+              <datalist id="generos">
+                {generos.map((genero) => (
+                  <option key={genero} value={genero} />
+                ))}
+              </datalist>
+              <Campo etiqueta="BPM" name="bpm" type="number" min={40} max={250} defaultValue={beat?.bpm} required />
+              <label className="block sm:col-span-2">
+                <span className="mb-1.5 block font-bold">Tonalidad</span>
+                <select name="tonalidad" defaultValue={beat?.tonalidad ?? ""} required className="campo lista w-full">
+                  <option value="" disabled>
+                    Elegir
+                  </option>
+                  {TONALIDADES.map((tonalidad) => (
+                    <option key={tonalidad}>{tonalidad}</option>
+                  ))}
+                </select>
+              </label>
+            </div>
+          </div>
+        </Seccion>
+
+        <Seccion
+          id="archivos"
+          titulo="Archivos"
+          texto={
+            hayMarca ? (
               "Elige el WAV y el panel crea el MP3 y la muestra con tu marca de voz. También puedes elegirlos tú."
             ) : (
               <>
@@ -218,9 +222,10 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
                 </a>{" "}
                 y también creará la muestra.
               </>
-            )}
-          </p>
-          <div className="grid gap-4 sm:grid-cols-3">
+            )
+          }
+        >
+          <div className="grid gap-x-6 gap-y-7 sm:grid-cols-3">
             <CampoArchivo
               etiqueta="WAV completo"
               accept=".wav,audio/wav"
@@ -264,47 +269,68 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
               <span className="font-bold">Crear de nuevo lo demás con este archivo</span>
             </label>
           )}
-          <p role="status" className="mt-4 tabular-nums text-hueso-suave empty:hidden">{solo.avance}</p>
-          {solo.error && <p role="alert" className="mt-4 text-acento">{solo.error}</p>}
+          <p role="status" className="mt-4 tabular-nums text-hueso-suave empty:hidden">
+            {solo.avance}
+          </p>
+          {solo.error && (
+            <p role="alert" className="mt-4 text-acento">
+              {solo.error}
+            </p>
+          )}
           {(sonido || beat) && (
             <div className="mt-4">
               {sonido && <p className="mb-2">Escucha la muestra antes de subirla:</p>}
               <audio controls preload="none" aria-label="Escuchar la muestra" src={sonido?.vista ?? beat?.audio} className="h-11 w-full" />
             </div>
           )}
-        </section>
+        </Seccion>
 
-        <fieldset>
-          <legend className="text-xl font-bold">Precios</legend>
-          <p className="mb-4 mt-1 text-hueso-suave">En pesos colombianos. Deja vacía la licencia que no quieras vender.</p>
+        <Seccion id="precios" titulo="Precios" texto="En pesos colombianos. Deja vacía la licencia que no quieras vender.">
           <div className="grid gap-4 sm:grid-cols-3">
             {LICENCIAS.map(({ tipo, campo }) => (
               <CampoPrecio key={campo} etiqueta={tipo} name={campo} inicial={beat ? String(beat[campo] ?? "") : habituales[campo]} />
             ))}
           </div>
-        </fieldset>
+        </Seccion>
 
-        <label className="flex cursor-pointer items-center gap-3">
-          <input type="checkbox" role="switch" name="publicado" defaultChecked={beat?.publicado ?? true} disabled={beat?.vendido} className="interruptor" />
-          <span className="font-bold">{beat?.vendido ? "La exclusiva se vendió, así que no se muestra" : "Mostrar en la tienda"}</span>
-        </label>
-        <label className="flex cursor-pointer items-center gap-3">
-          <input type="checkbox" role="switch" name="gratis" defaultChecked={beat?.gratis ?? false} className="interruptor" />
-          <span>
-            <span className="block font-bold">Regalar el MP3 completo a cambio del correo</span>
-            <span className="block text-[0.9375rem] text-hueso-suave">Cualquiera podrá descargarlo sin marca de voz. Los correos quedan en Contactos.</span>
-          </span>
-        </label>
+        <Seccion id="publicar" titulo="Publicar">
+          <div className="space-y-5">
+            <label className="flex cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                role="switch"
+                name="publicado"
+                defaultChecked={beat?.publicado ?? true}
+                disabled={beat?.vendido}
+                className="interruptor"
+              />
+              <span className="font-bold">{beat?.vendido ? "La exclusiva se vendió, así que no se muestra" : "Mostrar en la tienda"}</span>
+            </label>
+            <label className="flex cursor-pointer items-center gap-3">
+              <input type="checkbox" role="switch" name="gratis" defaultChecked={beat?.gratis ?? false} className="interruptor" />
+              <span>
+                <span className="block font-bold">Regalar el MP3 completo a cambio del correo</span>
+                <span className="block text-[0.9375rem] text-hueso-suave">
+                  Cualquiera podrá descargarlo sin marca de voz. Los correos quedan en Contactos.
+                </span>
+              </span>
+            </label>
+          </div>
+        </Seccion>
       </fieldset>
 
-      <div className="mt-8 flex flex-wrap items-center gap-x-4 gap-y-3">
+      <div className="mt-8 flex lg:pl-[18.5rem] flex-wrap items-center gap-x-4 gap-y-3">
         <button disabled={ocupado || solo.avance !== null} className="boton boton-acento px-6 py-2.5">
           {ocupado ? "Guardando" : solo.avance ? "Preparando" : beat ? "Guardar cambios" : "Subir beat"}
         </button>
         <p role="status" className="tabular-nums text-hueso-suave">
           {avance}
         </p>
-        {error && <p role="alert" className="text-acento">{error}</p>}
+        {error && (
+          <p role="alert" className="text-acento">
+            {error}
+          </p>
+        )}
       </div>
     </form>
   );
@@ -347,7 +373,7 @@ function CampoArchivo({ etiqueta, accept, ayuda, estado, maximo, alElegir }: Pro
   }
 
   return (
-    <div className="flex flex-col rounded-2xl bg-tarjeta p-4">
+    <div className="flex flex-col">
       <p className="font-bold">{etiqueta}</p>
       <p className="mb-4 mt-1 flex-1 text-[0.9375rem] text-hueso-suave">{ayuda}</p>
       <p className={`mb-3 truncate text-[0.9375rem] ${error ? "text-acento" : ""}`}>{error || elegido || estado || "Sin archivo"}</p>

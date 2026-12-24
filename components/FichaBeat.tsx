@@ -14,7 +14,7 @@ import { useTienda } from "./Tienda";
 
 // Todo lo que se ve en la página de un beat.
 export default function FichaBeat({ beat }: { beat: Beat }) {
-  const { beats, reproductor, carrito, abrirCarrito } = useTienda();
+  const { beats, reproductor } = useTienda();
   const puesto = reproductor.beatActual?.id === beat.id;
   const sonando = puesto && reproductor.sonando;
   const tiempo = puesto ? reproductor.tiempo : 0;
@@ -64,11 +64,6 @@ export default function FichaBeat({ beat }: { beat: Beat }) {
             <ListaLicencias beat={beat} />
           </div>
           <div className="mt-4 flex flex-wrap items-center gap-2">
-            {carrito.items.length > 0 && (
-              <button onClick={abrirCarrito} className="boton boton-acento">
-                Ver carrito
-              </button>
-            )}
             {beat.gratis && <BeatGratis beat={beat} />}
             <BotonCompartir titulo={beat.nombre} ruta={rutaDe(beat)} />
             <BotonFavorito beat={beat} />

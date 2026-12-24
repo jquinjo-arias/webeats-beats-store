@@ -26,7 +26,7 @@ export default function Carrito({ items, combo, sePuedePedir, alQuitar, alVaciar
     <Dialogo
       alCerrar={alCerrar}
       titulo="titulo-carrito"
-      className="my-0 ml-auto mr-0 desde-la-derecha h-dvh max-h-none w-full max-w-md"
+      className="del-lado-del-carrito my-0 h-dvh max-h-none w-full max-w-md"
     >
       <div className="flex h-full flex-col">
         <div className="flex items-center justify-between px-6 py-5">
