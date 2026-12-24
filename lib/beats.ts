@@ -28,9 +28,9 @@ export type FilaBase = Omit<Beat, "licencias" | "gratis"> & {
 
 // Las licencias que se venden. Sin precio, ese beat no ofrece esa licencia.
 export const LICENCIAS = [
-  { tipo: "MP3", detalle: "Hasta 1M streams", campo: "precio_mp3" },
-  { tipo: "WAV", detalle: "Hasta 5M streams", campo: "precio_wav" },
-  { tipo: "Exclusiva", detalle: "Derechos completos", campo: "precio_exclusiva" },
+  { tipo: "MP3", detalle: "Hasta 1M streams", archivos: "MP3", campo: "precio_mp3" },
+  { tipo: "WAV", detalle: "Hasta 5M streams", archivos: "WAV y MP3", campo: "precio_wav" },
+  { tipo: "Exclusiva", detalle: "Derechos completos", archivos: "WAV y MP3", campo: "precio_exclusiva" },
 ] as const;
 
 export function aBeat(fila: FilaBase): Beat {

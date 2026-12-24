@@ -5,28 +5,26 @@
      Cambia este valor para probar otro color en toda la tienda. */
   --color-acento: #ffb627;
 
-  --font-display: var(--font-display);
-  --font-body: var(--font-body);
-  --color-noche: #131214;
+  --color-noche: #120e0f;
   --color-mango: #ffb627;
   --color-hibisco: #ff3d69;
   --color-selva: #0f6e56;
-  --color-tarjeta: #1d1b1f;
-  --color-tarjeta-clara: #2a272d;
-  --color-hueso: #f5f2ee;
-  --color-hueso-suave: #aaa5ad;
+  --color-tarjeta: #1e1819;
+  --color-tarjeta-clara: #2c2526;
+  --color-hueso: #f6f1ea;
+  --color-hueso-suave: #b5aba8;
 }
 
 body {
-  font-family: var(--font-body);
+  font-family: var(--font-archivo), system-ui, sans-serif;
   font-size: 1.0625rem;
-  font-weight: 500;
+  font-weight: 450;
 }
 
 html {
   color-scheme: dark;
   scroll-behavior: smooth;
-  scroll-padding-top: 5rem; /* lo que mide el menú, que siempre está arriba */
+  scroll-padding-top: 5.5rem; /* lo que mide el menú, que siempre está arriba */
 }
 
 button:not(:disabled) {
@@ -62,6 +60,32 @@ button:not(:disabled) {
   padding-inline: clamp(1.25rem, 5vw, 5rem);
 }
 
+/* Títulos: la misma letra, ancha y gruesa. */
+@utility font-display {
+  font-stretch: 125%;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+}
+
+/* El menú empieza transparente sobre la portada y se vuelve sólido al bajar.
+   Lo hace el navegador con el desplazamiento, sin JavaScript. Los que no lo
+   conocen muestran siempre el fondo sólido. */
+.menu {
+  background: var(--color-noche);
+}
+@supports (animation-timeline: scroll()) {
+  .menu {
+    animation: aparece-menu linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 6rem;
+  }
+}
+@keyframes aparece-menu {
+  from {
+    background: transparent;
+  }
+}
+
 /* Botones. El normal es claro; el de acento se reserva para la acción
    principal de cada pantalla. */
 @utility boton {
@@ -94,7 +118,7 @@ button:not(:disabled) {
   color: var(--color-hueso);
 
   &:hover:not(:disabled) {
-    background: #38343c;
+    background: #3b3233;
   }
 }
 
@@ -112,7 +136,7 @@ button:not(:disabled) {
     color: var(--color-hueso-suave);
   }
   &:hover {
-    background: #38343c;
+    background: #3b3233;
   }
 }
 
@@ -265,5 +289,43 @@ dialog[open] {
   &:checked::before {
     translate: 1.125rem;
     background: var(--color-noche);
+  }
+}
+
+/* La foto de la portada se oscurece donde va el texto y se funde abajo con
+   el resto de la página. */
+.sombra-entrada {
+  background:
+    linear-gradient(to top, var(--color-noche) 1rem, rgb(18 14 15 / 0.75) 5rem, transparent 12rem),
+    linear-gradient(rgb(18 4 7 / 0.55), transparent 24rem);
+}
+@media (min-width: 600px) {
+  .sombra-entrada {
+    background:
+      linear-gradient(to top, var(--color-noche), transparent 9rem),
+      linear-gradient(to right, rgb(18 4 7 / 0.5), transparent 62%);
+  }
+}
+
+/* Las columnas de la lista de beats. */
+@layer components {
+  .columnas {
+    display: grid;
+    align-items: center;
+    column-gap: 0.875rem;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    margin-inline: -0.5rem;
+    padding-inline: 0.5rem;
+  }
+  @media (min-width: 40rem) {
+    .columnas {
+      column-gap: 1.25rem;
+      grid-template-columns: auto minmax(0, 1fr) auto auto;
+    }
+  }
+  @media (min-width: 64rem) {
+    .columnas {
+      grid-template-columns: 4.75rem minmax(0, 15rem) minmax(0, 1fr) 2.5rem 5.5rem 3.75rem 2.5rem 10rem;
+    }
   }
 }

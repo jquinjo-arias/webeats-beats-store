@@ -99,17 +99,27 @@ try {
     -- Cuenta los intentos recientes, para frenar abusos.
     create table if not exists frenos (clave text primary key, cuenta integer not null, vence timestamptz not null);
   `);
-  // La primera vez entran los beats de ejemplo. Se borran desde el panel.
-  if (rows[0].nueva) {
-    const ejemplos = JSON.parse(await readFile("lib/ejemplos.json", "utf8"));
-    for (const [i, beat] of ejemplos.entries()) {
+  // Cada beat de ejemplo entra una sola vez: si se borra desde el panel, no
+  // vuelve. "ejemplos" guarda cuáles ya entraron; las bases de antes de tener
+  // esa lista empezaron con estos tres.
+  const ejemplos = JSON.parse(await readFile("lib/ejemplos.json", "utf8"));
+  const lista = await cliente.query("select valor from ajustes where clave = 'ejemplos'");
+  const yaEntraron = lista.rows[0]?.valor.split(",") ?? (rows[0].nueva ? [] : ["perreo-nocturno", "tambo", "dembow-sucio"]);
+  const nuevos = ejemplos.filter(({ id }) => !yaEntraron.includes(id));
+  if (nuevos.length > 0) {
+    for (const [i, beat] of nuevos.entries()) {
       const campos = Object.keys(beat);
       await cliente.query(
         `insert into beats (${campos.join(", ")}, publicado, creado)
-         values (${campos.map((_, n) => `$${n + 1}`).join(", ")}, true, now() - $${campos.length + 1} * interval '1 minute')`,
+         values (${campos.map((_, n) => `$${n + 1}`).join(", ")}, true, now() - $${campos.length + 1} * interval '1 minute')
+         on conflict (id) do nothing`,
         [...Object.values(beat), i],
       );
     }
+    await cliente.query(
+      "insert into ajustes values ('ejemplos', $1) on conflict (clave) do update set valor = excluded.valor",
+      [[...yaEntraron, ...nuevos.map(({ id }) => id)].join(",")],
+    );
   }
   await cliente.query("commit");
   console.log("Base de datos lista.");

@@ -155,7 +155,7 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
               // eslint-disable-next-line @next/next/no-img-element -- es una vista previa que solo existe en este navegador
               <img src={foto.vista} alt="" className="aspect-square w-52 rounded-2xl object-cover" />
             ) : (
-              <Portada tipo={portada} className="w-52 rounded-2xl" />
+              <Portada tipo={portada} grande className="w-52 rounded-2xl" />
             )}
             <label className="boton boton-suave mt-3 block w-52 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-acento">
               Elegir imagen

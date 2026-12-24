@@ -2,36 +2,49 @@ import { LICENCIAS, type Beat } from "@/lib/beats";
 import { textoCombo } from "@/lib/descuentos";
 import { formatoPrecio } from "@/lib/tienda";
 
-// Los colores de las portadas, uno por licencia.
-const colores = ["bg-hibisco text-noche", "bg-mango text-noche", "bg-selva text-hueso"];
+// Lo que cambia entre una licencia y otra. En pantallas anchas los nombres van
+// en la primera columna; en celular, al lado de cada dato.
+const datos = ["Recibes", "Alcance", "El beat", "Desde"];
 
 export default function SeccionLicencias({ beats, combo }: { beats: Beat[]; combo: number }) {
   // De cada licencia, el precio más bajo entre los beats que la ofrecen.
-  const licencias = LICENCIAS.flatMap(({ tipo, detalle }) => {
+  const licencias = LICENCIAS.flatMap(({ tipo, detalle, archivos }) => {
     const precios = beats.flatMap((beat) => beat.licencias.filter((l) => l.tipo === tipo).map((l) => l.precio));
-    return precios.length ? [{ tipo, detalle, desde: Math.min(...precios) }] : [];
+    if (precios.length === 0) return [];
+    const seVende = tipo === "Exclusiva" ? "Se retira de la venta" : "Se sigue vendiendo";
+    return [{ tipo, valores: [archivos, detalle, seVende, formatoPrecio(Math.min(...precios))] }];
   });
   if (licencias.length === 0) return null;
 
   return (
-    <section id="licencias" className="pb-12 xl:pb-6 xl:sticky xl:top-24">
-      <h2 className="font-display text-2xl sm:text-[1.75rem]">Licencias</h2>
-      <div className="mt-5 grid overflow-hidden rounded-2xl xl:mt-3 sm:grid-cols-3 xl:grid-cols-1">
-        {licencias.map((licencia, i) => (
-          <div
-            key={licencia.tipo}
-            className={`flex flex-wrap items-end justify-between gap-x-3 gap-y-2 p-5 sm:block sm:p-6 xl:flex xl:px-5 xl:py-4 ${colores[i % colores.length]}`}
-          >
-            <div>
-              <h3 className="font-display text-2xl leading-tight md:text-[1.75rem] xl:text-2xl">{licencia.tipo}</h3>
-              <p className="mt-1">{licencia.detalle}</p>
-            </div>
-            <p className="shrink-0 font-bold sm:mt-10 sm:text-xl xl:mt-0 xl:text-lg">{formatoPrecio(licencia.desde)}</p>
+    <section id="licencias" className="contenedor pt-20 sm:pt-28">
+      <h2 className="font-display text-3xl sm:text-[2.6rem]">Licencias</h2>
+      <p className="mt-3 max-w-xl text-lg text-hueso-suave">
+        Cada beat se vende con una licencia: qué archivos recibes y hasta dónde puedes llevar tu canción.
+      </p>
+
+      <div className="mt-8 grid gap-3 md:auto-cols-fr md:grid-flow-col md:grid-cols-[7rem] md:grid-rows-[3.5rem_repeat(4,auto)] md:gap-x-0 md:gap-y-5 md:overflow-hidden md:rounded-2xl md:bg-tarjeta md:p-8 lg:grid-cols-[11rem]">
+        <div aria-hidden="true" className="hidden text-hueso-suave md:row-span-5 md:grid md:grid-rows-subgrid">
+          <span />
+          {datos.map((dato) => (
+            <span key={dato} className="self-center">{dato}</span>
+          ))}
+        </div>
+        {licencias.map(({ tipo, valores }) => (
+          <div key={tipo} className="rounded-2xl bg-tarjeta p-5 md:row-span-5 md:grid md:grid-rows-subgrid md:rounded-none md:bg-transparent md:p-0">
+            <h3 className="font-display text-2xl lg:text-[1.9rem]">{tipo}</h3>
+            <dl className="mt-3 space-y-1.5 md:contents md:space-y-0">
+              {valores.map((valor, i) => (
+                <div key={datos[i]} className="flex justify-between gap-4 md:block md:self-center">
+                  <dt className="text-hueso-suave md:sr-only">{datos[i]}</dt>
+                  <dd className={i === 3 ? "text-lg font-bold tabular-nums text-acento md:text-xl" : "text-right md:text-left"}>{valor}</dd>
+                </div>
+              ))}
+            </dl>
           </div>
         ))}
       </div>
-      <p className="mt-4 text-hueso-suave xl:mt-3">El precio más bajo de cada una, en pesos colombianos.</p>
-      {combo >= 2 && <p className="mt-1 font-bold text-acento">{textoCombo(combo)} en licencias MP3 y WAV.</p>}
+      {combo >= 2 && <p className="mt-5 text-lg font-bold text-acento">{textoCombo(combo)} en licencias MP3 y WAV.</p>}
     </section>
   );
 }

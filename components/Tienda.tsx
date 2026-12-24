@@ -69,7 +69,7 @@ export default function Tienda({ beats, whatsapp, combo, children }: Props) {
       <div className={beatActual ? "pb-36 md:pb-28" : ""}>
         <Menu cantidad={carrito.items.length} carritoAbierto={carritoAbierto} alTocarCarrito={abrirCarrito} />
         {children}
-        <PiePagina />
+        <PiePagina whatsapp={whatsapp} />
       </div>
 
       {carritoAbierto && (

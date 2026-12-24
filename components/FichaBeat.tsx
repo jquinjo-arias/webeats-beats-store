@@ -26,12 +26,12 @@ export default function FichaBeat({ beat }: { beat: Beat }) {
     .slice(0, 4);
 
   return (
-    <main className="contenedor pb-6 pt-4 md:pt-8">
-      <div className="grid gap-6 md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:gap-10 lg:gap-16">
-        <Portada tipo={beat.portada} className="w-full max-w-72 rounded-2xl md:max-w-[30rem]" />
+    <main className="contenedor pb-6 pt-4 md:pt-10">
+      <div className="grid gap-6 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:gap-10 lg:gap-16 xl:gap-20">
+        <Portada tipo={beat.portada} grande className="w-full rounded-2xl max-md:max-w-72" />
 
         <div>
-          <h1 className="text-balance font-display text-3xl leading-tight sm:text-[2.6rem] xl:text-5xl">{beat.nombre}</h1>
+          <h1 className="text-balance font-display text-3xl leading-[1.08] sm:text-[2.6rem] xl:text-[3.5rem]">{beat.nombre}</h1>
           <p className="mt-2 text-lg text-hueso-suave">
             {beat.genero}, {beat.bpm} BPM, {beat.tonalidad}
           </p>
@@ -78,7 +78,7 @@ export default function FichaBeat({ beat }: { beat: Beat }) {
 
       {otros.length > 0 && (
         <section aria-labelledby="otros" className="mt-14">
-          <h2 id="otros" className="mb-2 font-display text-2xl">
+          <h2 id="otros" className="mb-3 font-display text-2xl sm:text-3xl">
             Más beats
           </h2>
           <ul>

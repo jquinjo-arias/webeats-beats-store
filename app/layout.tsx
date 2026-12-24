@@ -1,24 +1,21 @@
 import type { Metadata } from "next";
-import { Bowlby_One, Karla } from "next/font/google";
+import { Archivo } from "next/font/google";
 import { nombreTienda, tienda } from "@/lib/tienda";
 import "./globals.css";
 
-const bowlby = Bowlby_One({
-  weight: "400",
+// Una sola letra para todo. En los títulos se usa más ancha y más gruesa
+// ("font-display", en globals.css), así se descarga un solo archivo.
+const archivo = Archivo({
   subsets: ["latin"],
-  variable: "--font-display",
-});
-
-const karla = Karla({
-  subsets: ["latin"],
-  variable: "--font-body",
+  axes: ["wdth"],
+  variable: "--font-archivo",
 });
 
 export const metadata: Metadata = {
   metadataBase: new URL(tienda.url),
   title: `${nombreTienda} | ${tienda.descripcion}`,
   description: `${tienda.descripcion}. Escúchalos y elige tu licencia.`,
-  // Lo que se ve al compartir el enlace. La imagen es app/opengraph-image.png.
+  // Lo que se ve al compartir el enlace. La imagen es app/opengraph-image.jpg.
   openGraph: {
     title: nombreTienda,
     description: tienda.descripcion,
@@ -37,7 +34,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="es" data-scroll-behavior="smooth">
-      <body className={`${bowlby.variable} ${karla.variable} antialiased bg-noche text-hueso`}>
+      <body className={`${archivo.variable} antialiased bg-noche text-hueso`}>
         {children}
       </body>
     </html>
