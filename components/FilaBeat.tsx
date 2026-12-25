@@ -17,9 +17,10 @@ type Props = {
 // En pantallas grandes cada dato va en su columna. "columnas" está en
 // globals.css, porque la usa también el encabezado del catálogo.
 export default function FilaBeat({ beat, lista }: Props) {
-  const { reproductor, verPrecios } = useTienda();
+  const { beats, reproductor, verPrecios } = useTienda();
   const puesto = reproductor.beatActual?.id === beat.id;
   const sonando = puesto && reproductor.sonando;
+  const esNuevo = beats.length > 1 && beats[0].id === beat.id; // el último que se subió
 
   return (
     <li className={`columnas rounded-xl py-2 transition-colors ${puesto ? "bg-tarjeta" : "hover:bg-tarjeta"}`}>
@@ -30,20 +31,19 @@ export default function FilaBeat({ beat, lista }: Props) {
       >
         <Portada tipo={beat.portada} className="w-16 sm:w-[4.75rem]" />
         <span
-          className={`absolute bottom-1 right-1 flex h-8 w-8 items-center justify-center rounded-full transition-colors text-noche group-hover:bg-acento ${
-            sonando ? "bg-acento" : "bg-hueso"
-          }`}
+          className="absolute bottom-1 right-1 flex h-7 w-7 items-center justify-center rounded-full bg-acento text-noche transition-[filter] group-hover:brightness-110"
         >
-          {sonando ? <IconoPausa className="h-4 w-4" /> : <IconoPlay className="h-4 w-4" />}
+          {sonando ? <IconoPausa className="h-3.5 w-3.5" /> : <IconoPlay className="h-3.5 w-3.5" />}
         </span>
       </button>
 
       <div className="min-w-0">
-        <h3 className={`text-lg font-bold leading-tight sm:text-xl ${puesto ? "text-acento" : ""}`}>
+        <h3 className={`inline text-lg font-bold leading-tight sm:text-xl ${puesto ? "text-acento" : ""}`}>
           <Link href={rutaDe(beat)} className="underline-offset-4 hover:underline">
             {beat.nombre}
           </Link>
         </h3>
+        {esNuevo && <span className="ml-2.5 whitespace-nowrap text-sm font-bold text-acento">Nuevo</span>}
         <p className="mt-0.5 text-[0.9375rem] leading-snug text-hueso-suave">
           {beat.genero}
           <span className="lg:hidden">
@@ -68,9 +68,9 @@ export default function FilaBeat({ beat, lista }: Props) {
       <button
         onClick={() => verPrecios(beat)}
         aria-label={`Ver precios de ${beat.nombre}. Desde ${formatoPrecio(precioDesde(beat))}`}
-        className="boton px-3 tabular-nums sm:w-[10rem]"
+        className="boton boton-precio px-3 tabular-nums sm:w-[10rem]"
       >
-        <span className="hidden sm:inline">Desde </span>
+        <span className="hidden font-normal sm:inline">Desde </span>
         {formatoPrecio(precioDesde(beat))}
       </button>
     </li>

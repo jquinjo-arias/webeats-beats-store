@@ -17,6 +17,11 @@ export const leerBeats = cache(async () => {
 // Todo lo que se configura en el panel, con su valor de fábrica.
 const DE_FABRICA = {
   whatsapp: "",
+  correo: "",
+  instagram: "", // de las redes se guarda solo el usuario
+  tiktok: "",
+  youtube: "",
+  terminos: "", // los términos de venta
   precio_mp3: "",
   precio_wav: "",
   precio_exclusiva: "",

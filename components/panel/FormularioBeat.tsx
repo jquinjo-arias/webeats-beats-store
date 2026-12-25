@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { eliminarBeat, guardarBeat } from "@/app/panel/acciones";
 import { LICENCIAS } from "@/lib/beats";
 import type { Ajustes } from "@/lib/catalogo";
-import { DIBUJOS, TONALIDADES } from "@/lib/opciones";
+import { FOTOS_PORTADA, TONALIDADES } from "@/lib/opciones";
 import type { BeatPanel } from "@/lib/panel";
 import { leerOnda, recortarPortada } from "@/lib/prepararArchivos";
 import { subirArchivo } from "@/lib/subir";
@@ -28,7 +28,7 @@ type Props = {
 class Aviso extends Error {}
 
 export default function FormularioBeat({ beat, generos, habituales }: Props) {
-  const [portada, setPortada] = useState(beat?.portada ?? DIBUJOS[0]);
+  const [portada, setPortada] = useState(beat?.portada ?? FOTOS_PORTADA[0]);
   const [foto, setFoto] = useState<{ archivo: File; vista: string } | null>(null);
   const [muestra, setMuestra] = useState<{ archivo: File; vista: string } | null>(null);
   const [completos, setCompletos] = useState<{ mp3: File | null; wav: File | null }>({ mp3: null, wav: null });
@@ -166,19 +166,19 @@ export default function FormularioBeat({ beat, generos, habituales }: Props) {
                 <input type="file" accept="image/*" onChange={(e) => elegirFoto(e.target.files?.[0])} className="sr-only" />
               </label>
               <div className="mt-3 flex gap-2">
-                {DIBUJOS.map((dibujo, i) => (
+                {FOTOS_PORTADA.map((opcion, i) => (
                   <button
-                    key={dibujo}
+                    key={opcion}
                     type="button"
-                    aria-label={`Usar el dibujo ${i + 1}`}
-                    aria-pressed={!foto && portada === dibujo}
+                    aria-label={`Usar la foto ${i + 1}`}
+                    aria-pressed={!foto && portada === opcion}
                     onClick={() => {
                       setFoto(null);
-                      setPortada(dibujo);
+                      setPortada(opcion);
                     }}
                     className="overflow-hidden rounded-lg aria-pressed:outline-2 aria-pressed:outline-offset-2 aria-pressed:outline-acento"
                   >
-                    <Portada tipo={dibujo} className="w-12" />
+                    <Portada tipo={opcion} className="w-12" />
                   </button>
                 ))}
               </div>

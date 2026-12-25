@@ -8,7 +8,7 @@ export default async function Inicio() {
   const [beats, { combo }] = await Promise.all([leerBeats(), leerAjustes()]);
   return (
     <main>
-      <Entrada nuevo={beats[0]} />
+      <Entrada />
       <Catalogo />
       <SeccionLicencias beats={beats} combo={Number(combo)} />
       <ComoComprar />

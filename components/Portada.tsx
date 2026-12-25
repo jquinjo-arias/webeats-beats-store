@@ -1,10 +1,10 @@
 import Image from "next/image";
 import type { Portada as TipoPortada } from "@/lib/beats";
-import { DIBUJOS } from "@/lib/opciones";
+import { FOTOS_PORTADA } from "@/lib/opciones";
 
 // Portadas de la tienda, para los beats que todavía no tienen una imagen
-// propia. Son objetos en 3D; los archivos están en public/portadas.
-export const esDeLaTienda = (tipo: TipoPortada) => DIBUJOS.includes(tipo);
+// propia. Los archivos están en public/portadas.
+export const esDeLaTienda = (tipo: TipoPortada) => FOTOS_PORTADA.includes(tipo);
 
 type Props = {
   tipo: TipoPortada;

@@ -3,6 +3,7 @@
 import { createContext, useContext, useState } from "react";
 import type { Beat } from "@/lib/beats";
 import { sinFiltros, type Filtros } from "@/lib/filtros";
+import type { Contacto } from "@/lib/redes";
 import { useCarrito } from "@/lib/useCarrito";
 import { useFavoritos } from "@/lib/useFavoritos";
 import { useReproductor } from "@/lib/useReproductor";
@@ -35,9 +36,9 @@ export function useTienda() {
 
 // Envuelve todas las páginas. Como no se desmonta al cambiar de página, la
 // música sigue sonando y los filtros se conservan.
-type Props = { beats: Beat[]; whatsapp: string; combo: number; children: React.ReactNode };
+type Props = { beats: Beat[]; contacto: Contacto; conTerminos: boolean; combo: number; children: React.ReactNode };
 
-export default function Tienda({ beats, whatsapp, combo, children }: Props) {
+export default function Tienda({ beats, contacto, conTerminos, combo, children }: Props) {
   const [beatSeleccionado, setBeatSeleccionado] = useState<Beat | null>(null);
   const [carritoAbierto, setCarritoAbierto] = useState(false);
   const [filtros, setFiltros] = useState(sinFiltros);
@@ -69,14 +70,14 @@ export default function Tienda({ beats, whatsapp, combo, children }: Props) {
       {/* El espacio de abajo evita que la barra de reproducción tape contenido. */}
       <div className={`al-lado-del-menu ${beatActual ? "pb-36 md:pb-28" : ""}`}>
         {children}
-        <PiePagina whatsapp={whatsapp} />
+        <PiePagina contacto={contacto} conTerminos={conTerminos} />
       </div>
 
       {carritoAbierto && (
         <Carrito
           items={carrito.items}
           combo={combo}
-          sePuedePedir={whatsapp !== ""}
+          sePuedePedir={contacto.whatsapp !== ""}
           alVaciar={carrito.vaciar}
           alQuitar={carrito.quitar}
           alCerrar={() => setCarritoAbierto(false)}

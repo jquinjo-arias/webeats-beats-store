@@ -10,7 +10,8 @@ import { crearInvitacion, exigirSesion, quitarPersona, registrar } from "@/lib/c
 import { leerUno, type BeatPanel } from "@/lib/panel";
 import { anular, completarVentas, marcarPagado, sinVender } from "@/lib/pedidos";
 import { simplificar } from "@/lib/texto";
-import { DIBUJOS, TONALIDADES } from "@/lib/opciones";
+import { FOTOS_PORTADA, TONALIDADES } from "@/lib/opciones";
+import { REDES, usuarioDe } from "@/lib/redes";
 
 // Estas funciones se pueden llamar desde fuera del panel, así que cada una
 // revisa quién la llama y no confía en los datos que recibe.
@@ -49,7 +50,7 @@ export async function guardarBeat(id: string | null, datos: DatosBeat): Promise<
 
   // Solo valen los archivos subidos a nuestro almacén o los que ya tenía.
   const { portada, audio, duracion, picos, archivo_mp3, archivo_wav } = datos;
-  if (portada !== anterior?.portada && !DIBUJOS.includes(portada) && !esPublico(String(portada))) return "Elige una portada.";
+  if (portada !== anterior?.portada && !FOTOS_PORTADA.includes(portada) && !esPublico(String(portada))) return "Elige una portada.";
   if (audio !== anterior?.audio && !esPublico(String(audio))) return "Falta el MP3 de muestra.";
   const ondaBien =
     Number.isFinite(duracion) && duracion > 0 && Array.isArray(picos) && picos.length === 90 &&
@@ -115,7 +116,16 @@ export async function guardarAjustes(_: Resultado, formulario: FormData): Promis
   if (/^3\d{9}$/.test(whatsapp)) whatsapp = `57${whatsapp}`;
   if (whatsapp && !/^\d{10,15}$/.test(whatsapp)) return { bien: false, mensaje: "Revisa el número de WhatsApp." };
 
-  const cambios: [string, string][] = [["whatsapp", whatsapp]];
+  const correo = texto(formulario.get("correo"), 120);
+  if (correo && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return { bien: false, mensaje: "Revisa el correo de contacto." };
+
+  const terminos = texto(formulario.get("terminos"), 20_000).replace(/\r/g, "");
+  const cambios: [string, string][] = [["whatsapp", whatsapp], ["correo", correo], ["terminos", terminos]];
+  for (const { clave, nombre } of REDES) {
+    const usuario = usuarioDe(texto(formulario.get(clave), 200));
+    if (usuario === null) return { bien: false, mensaje: `Revisa el usuario de ${nombre}.` };
+    cambios.push([clave, usuario]);
+  }
   for (const { campo } of LICENCIAS) {
     const precio = precioDe(texto(formulario.get(campo)).replace(/\D/g, ""));
     if (precio === undefined) return { bien: false, mensaje: "Los precios van en pesos, desde $1.000." };

@@ -1,48 +1,71 @@
+import Link from "next/link";
+import { REDES, type Contacto } from "@/lib/redes";
 import { enlaceWhatsApp, tienda } from "@/lib/tienda";
 
-// Las fotos son de otras personas. Su licencia deja usarlas y retocarlas en un
-// negocio, siempre que se diga quién las tomó.
-const fotos = [
-  ["Christian Reed", "https://www.flickr.com/photos/christianreed/2891498652"],
-  ["Vancouver Film School", "https://www.flickr.com/photos/vancouverfilmschool/4285838467"],
-];
-const licenciaFotos = "https://creativecommons.org/licenses/by/2.0/deed.es";
+type Props = { contacto: Contacto; conTerminos: boolean };
 
-// El cierre de la página. Solo lleva lo que no está en el menú: el contacto y
-// el crédito de las fotos.
-export default function PiePagina({ whatsapp }: { whatsapp: string }) {
+// El cierre de la página. Solo lleva lo que no está en el menú. El contacto,
+// las redes y los términos se llenan en los ajustes del panel, y lo que esté
+// vacío no aparece.
+export default function PiePagina({ contacto, conTerminos }: Props) {
+  const { whatsapp, correo } = contacto;
+  const grupos = [
+    {
+      titulo: "Contacto",
+      enlaces: [
+        whatsapp && { nombre: "WhatsApp", destino: enlaceWhatsApp(whatsapp, "Hola, quiero saber más sobre tus beats.") },
+        correo && { nombre: correo, destino: `mailto:${correo}` },
+      ].filter((enlace) => !!enlace),
+    },
+    {
+      titulo: "Redes",
+      enlaces: REDES.filter(({ clave }) => contacto[clave]).map(({ clave, nombre, base }) => ({ nombre, destino: base + contacto[clave] })),
+    },
+  ].filter(({ enlaces }) => enlaces.length > 0);
+
   return (
-    <footer className="contenedor mt-20 flex flex-wrap items-end justify-between gap-x-10 gap-y-6 pb-8 sm:mt-28">
-      <p className="font-display text-[clamp(2.2rem,7.5vw,6.5rem)] leading-none">
-        {tienda.nombre}
-        <span className="text-acento">{tienda.apellido}</span>
-      </p>
-      {whatsapp && (
-        <a
-          href={enlaceWhatsApp(whatsapp, "Hola, quiero saber más sobre tus beats.")}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="py-2 text-lg underline underline-offset-4 hover:text-acento"
-        >
-          Escribir por WhatsApp
-        </a>
-      )}
-      <p className="w-full text-sm text-hueso-suave">
-        Fotos retocadas de{" "}
-        {fotos.map(([autor, enlace], i) => (
-          <span key={enlace}>
-            {i > 0 && " y "}
-            <a href={enlace} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-hueso">
-              {autor}
-            </a>
-          </span>
-        ))}
-        , con licencia{" "}
-        <a href={licenciaFotos} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4 hover:text-hueso">
-          CC BY 2.0
-        </a>
-        .
-      </p>
+    <footer className="mt-20 bg-lateral sm:mt-28">
+      <div className="contenedor py-10 sm:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-x-16 gap-y-10">
+          <p className="font-display text-[clamp(2.2rem,6.4vw,6rem)] leading-none">
+            {tienda.nombre}
+            <span className="text-acento">{tienda.apellido}</span>
+          </p>
+          {grupos.length > 0 && (
+            <div className="flex flex-wrap gap-x-14 gap-y-8 self-start">
+              {grupos.map(({ titulo, enlaces }) => (
+                <div key={titulo}>
+                  <h2 className="text-hueso-suave">{titulo}</h2>
+                  <ul className="mt-1">
+                    {enlaces.map(({ nombre, destino }) => (
+                      <li key={destino}>
+                        <a
+                          href={destino}
+                          target={destino.startsWith("mailto:") ? undefined : "_blank"}
+                          rel="noopener noreferrer"
+                          className="inline-block py-1.5 text-lg font-bold underline-offset-4 wrap-anywhere hover:text-acento hover:underline"
+                        >
+                          {nombre}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+        <p className="mt-8 flex flex-wrap gap-x-6 text-[0.9375rem] text-hueso-suave">
+          {conTerminos && (
+            <Link href="/terminos" className="py-1.5 underline-offset-4 hover:text-hueso hover:underline">
+              Términos de venta
+            </Link>
+          )}
+          <Link href="/creditos" className="py-1.5 underline-offset-4 hover:text-hueso hover:underline">
+            Créditos de las fotos
+          </Link>
+        </p>
+      </div>
     </footer>
   );
 }

@@ -4,6 +4,7 @@ import { useActionState } from "react";
 import { guardarAjustes } from "@/app/panel/acciones";
 import { LICENCIAS } from "@/lib/beats";
 import type { Ajustes } from "@/lib/catalogo";
+import { REDES } from "@/lib/redes";
 import Campo from "./Campo";
 import CampoPrecio from "./CampoPrecio";
 import Mensaje from "./Mensaje";
@@ -13,7 +14,7 @@ export default function FormularioAjustes({ ajustes }: { ajustes: Ajustes }) {
   const [resultado, guardar, guardando] = useActionState(guardarAjustes, null);
   return (
     <form action={guardar} onReset={(e) => e.preventDefault()} className="space-y-8 lg:space-y-10">
-      <Seccion id="whatsapp" titulo="WhatsApp" texto="A dónde llegan los pedidos de la tienda.">
+      <Seccion id="contacto" titulo="Contacto y redes" texto="Salen al final de la tienda. Lo que dejes vacío no aparece.">
         <Campo
           etiqueta="WhatsApp para los pedidos"
           name="whatsapp"
@@ -23,6 +24,20 @@ export default function FormularioAjustes({ ajustes }: { ajustes: Ajustes }) {
           ayuda="Se verá en la tienda. Sin número, el carrito no tiene botón para pedir."
           className="max-w-sm"
         />
+        <div className="mt-6 grid gap-5 sm:grid-cols-2">
+          <Campo etiqueta="Correo" name="correo" type="email" defaultValue={ajustes.correo} maxLength={120} />
+          {REDES.map(({ clave, nombre }) => (
+            <Campo
+              key={clave}
+              etiqueta={nombre}
+              name={clave}
+              defaultValue={ajustes[clave] && `@${ajustes[clave]}`}
+              placeholder="@usuario"
+              autoCapitalize="none"
+              autoComplete="off"
+            />
+          ))}
+        </div>
       </Seccion>
       <Seccion id="precios" titulo="Precios de siempre" texto="Aparecen ya escritos al subir un beat. Los beats que ya existen no cambian.">
         <div className="grid gap-4 sm:grid-cols-3">
@@ -30,6 +45,16 @@ export default function FormularioAjustes({ ajustes }: { ajustes: Ajustes }) {
             <CampoPrecio key={campo} etiqueta={tipo} name={campo} inicial={ajustes[campo]} />
           ))}
         </div>
+      </Seccion>
+      <Seccion
+        id="terminos"
+        titulo="Términos de venta"
+        texto="Las reglas generales de la tienda: pagos, devoluciones y uso de los datos. Con texto aquí, aparece su enlace al final de la tienda. Pídele a un abogado que las revise."
+      >
+        <label className="block">
+          <span className="mb-1.5 block font-bold">Texto de los términos</span>
+          <textarea name="terminos" defaultValue={ajustes.terminos} rows={8} maxLength={20000} className="campo h-auto w-full py-2.5" />
+        </label>
       </Seccion>
       <Seccion
         id="contratos"

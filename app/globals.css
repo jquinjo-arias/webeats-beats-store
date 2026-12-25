@@ -150,6 +150,17 @@ button:not(:disabled) {
   }
 }
 
+/* Los precios de la lista. Son tantos que van apagados, y se encienden al
+   pasar por encima. */
+.boton-precio {
+  background: var(--color-tarjeta-clara);
+  color: var(--color-hueso);
+
+  &:hover:not(:disabled) {
+    color: var(--color-noche);
+  }
+}
+
 /* Los botones del menú: ícono y nombre en fila, o uno sobre otro en tablet. */
 @utility boton-lateral {
   position: relative;
@@ -368,12 +379,12 @@ dialog[open] {
    el resto de la página. */
 .sombra-entrada {
   background:
-    linear-gradient(to top, var(--color-noche) 4rem, rgb(18 14 15 / 0.7) 36%, transparent 68%),
+    linear-gradient(to top, var(--color-noche), rgb(18 14 15 / 0.72) 30%, transparent 64%),
     linear-gradient(rgb(18 14 15 / 0.7), transparent 8rem);
 }
 @media (min-width: 48rem) {
   .sombra-entrada {
-    background: linear-gradient(to top, var(--color-noche) 4rem, rgb(18 14 15 / 0.66) 38%, transparent 70%);
+    background: linear-gradient(to top, var(--color-noche), rgb(18 14 15 / 0.7) 32%, transparent 68%);
   }
 }
 
